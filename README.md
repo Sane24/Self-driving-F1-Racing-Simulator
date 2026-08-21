@@ -1,7 +1,7 @@
 # AUTODROME: Self-driving-F1-Racing-Simulator
-Self-driving F1 Racing Simulator, Track Modeling and Validation Platform
+Self-driving F1 Racing Simulator and Track Validation Platform
 
-A self-driving racing research simulator disguised as a playable Formula-style racing game. Real circuits are recreated as structured simulation environments, a full (simplified) autonomy stack drives every car, and you can inspect that stack while it laps or jump into the field and race it.
+A self-driving racing research simulator and a playable Formula-style racing game. Real circuits are recreated as structured simulation environments, a full (simplified) autonomy stack drives every car, and you can inspect that stack while it laps or jump into the field and race it.
 
 Built with React + TypeScript + Vite + Three.js and a custom vehicle physics engine. No external assets: every mesh, texture, and sound is generated procedurally.
 
