@@ -1,0 +1,25 @@
+{
+  "name": "autodrome",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AUTODROME: a self-driving Formula-style racing simulator. Real track modeling and validation, an autonomous racing stack, and a playable racing game.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.160.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.160.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.11"
+  }
+}

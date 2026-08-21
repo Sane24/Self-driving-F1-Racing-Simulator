@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# Unrelated sibling projects that live in this folder (own codebases)
+ascendant/
+brewprint-potion-master/
+red-herring-black-box/
