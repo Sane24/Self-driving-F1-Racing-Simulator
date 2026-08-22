@@ -9,9 +9,18 @@ Built with React + TypeScript + Vite + Three.js and a custom vehicle physics eng
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+npm run dev      # dev server with hot reload -> http://localhost:5173
 ```
+
+Or, to just look at it (fastest, serves one optimized bundle):
+
+```bash
+npm start        # builds, then opens http://localhost:4173
+```
+
+First `npm run dev` after an `npm install` or a Node upgrade spends ~10 s
+pre-bundling dependencies before it prints `ready`; that is expected and only
+happens once per cache. If port 5173 is taken it moves to 5174 automatically.
 
 ## The three experiences
 
