@@ -2,6 +2,8 @@
 
 Self-driving F1 simulation and track validation.
 
+### [→ Open the live simulator](https://autodrome-sim.vercel.app)
+
 AUTODROME compiles Formula circuits into structured simulation environments, drives them with a seven-stage autonomy stack, and checks what happens using deterministic scenario tests. It runs in the browser and it runs headless. Because the simulator underneath is a real-time engine, you can also get in a car yourself and race the agents you just validated.
 
 ![AUTODROME demo — Simulation Lab to validation report](docs/demo.gif)
@@ -22,7 +24,7 @@ AUTODROME compiles Formula circuits into structured simulation environments, dri
 
 ## Quick start
 
-In the browser:
+The deployed build runs at [autodrome-sim.vercel.app](https://autodrome-sim.vercel.app) with nothing to install. To run it locally:
 
 ```bash
 npm install
