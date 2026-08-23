@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autodrome.scenario/1",
+  "title": "AUTODROME scenario configuration",
+  "description": "One deterministic simulation scenario. Identical config + seed reproduces the identical run.",
+  "type": "object",
+  "required": ["schema", "track", "agents", "seed", "laps"],
+  "properties": {
+    "schema": { "const": "autodrome.scenario/1" },
+    "track": { "type": "string", "description": "built-in track id (monza, silverstone, spa, monaco, oval) or path to a track JSON" },
+    "agents": { "type": "integer", "minimum": 1, "maximum": 12 },
+    "seed": { "type": "integer" },
+    "laps": { "type": "integer", "minimum": 1, "description": "valid laps each agent must complete before the run ends" },
+    "start": { "enum": ["rolling", "grid"], "default": "rolling", "description": "rolling: agents spread around the lap at speed (clean-pace measurement). grid: standing start, bunched field (traffic interaction)" },
+    "grip": { "type": "number", "minimum": 0.5, "maximum": 1, "default": 1 },
+    "difficulty": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
+    "aggression": { "type": "number", "minimum": 0, "maximum": 1.5, "default": 1 },
+    "durationS": { "type": ["number", "null"], "description": "optional hard stop, simulated seconds (overrides lap target)" },
+    "telemetryHz": { "type": "number", "default": 20 }
+  }
+}

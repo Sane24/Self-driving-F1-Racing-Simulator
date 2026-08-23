@@ -8,7 +8,10 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview --port 4173",
-    "start": "npm run build && vite preview --port 4173 --open"
+    "start": "npm run build && vite preview --port 4173 --open",
+    "sim": "tsx cli/sim.ts",
+    "export-track": "tsx cli/exportTrack.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -20,6 +23,7 @@
     "@types/react-dom": "^18.3.0",
     "@types/three": "^0.160.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "tsx": "^4.23.12",
     "typescript": "^5.4.5",
     "vite": "^5.2.11"
   }

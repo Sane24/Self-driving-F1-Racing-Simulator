@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autodrome.run/1",
+  "title": "AUTODROME simulation run export",
+  "description": "Complete record of one headless simulation run: scenario, events, per-agent metrics, and fixed-rate telemetry. telemetry.rows is column-ordered by telemetry.fields for compactness.",
+  "type": "object",
+  "required": ["schema", "scenario", "track", "result", "events", "agents", "telemetry"],
+  "properties": {
+    "schema": { "const": "autodrome.run/1" },
+    "scenario": { "$ref": "autodrome.scenario/1" },
+    "track": {
+      "type": "object",
+      "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "length": { "type": "number" } }
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "simTimeS": { "type": "number" },
+        "wallMs": { "type": "number" },
+        "completed": { "type": "boolean", "description": "every agent reached the lap target before timeout" },
+        "realtimeFactor": { "type": "number" }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t", "type", "text"],
+        "properties": {
+          "t": { "type": "number" },
+          "type": { "type": "string" },
+          "text": { "type": "string" },
+          "carId": { "type": ["integer", "null"] },
+          "otherId": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "agents": {
+      "type": "array",
+      "description": "Per-agent identity, lap records, and validation metrics snapshot.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "short": { "type": "string" },
+          "skill": { "type": "number" },
+          "laps": { "type": "array", "items": { "type": "object" } },
+          "metrics": { "type": "object" }
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "required": ["hz", "fields", "rows"],
+      "properties": {
+        "hz": { "type": "number" },
+        "fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Column names, in row order: t, car_id, x, z, yaw, yaw_rate, speed, track_s, track_d, steer, throttle, brake, target_speed, path_curvature, surface, planning_state, nearest_gap, ttc, off_track"
+        },
+        "rows": { "type": "array", "items": { "type": "array" } },
+        "surfaces": { "type": "array", "items": { "type": "string" }, "description": "surface code -> name" },
+        "states": { "type": "array", "items": { "type": "string" }, "description": "planning state code -> name" }
+      }
+    }
+  }
+}

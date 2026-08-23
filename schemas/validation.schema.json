@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autodrome.validation/1",
+  "title": "AUTODROME validation summary",
+  "description": "Aggregated verdict over one or more deterministic runs of a scenario family. Produced by the Python validation layer and by the in-app Validation view.",
+  "type": "object",
+  "required": ["schema", "track", "scenarios", "metrics", "verdict"],
+  "properties": {
+    "schema": { "const": "autodrome.validation/1" },
+    "generated": { "type": "string" },
+    "track": { "type": "string" },
+    "scenarios": {
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer" },
+        "completed": { "type": "integer" },
+        "config": { "type": "object" },
+        "seeds": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "All values computed from telemetry/events, never invented.",
+      "properties": {
+        "completionRate": { "type": "number" },
+        "offTrackRunRate": { "type": "number", "description": "fraction of runs with at least one track-limit violation" },
+        "offTracksPerLap": { "type": "number" },
+        "collisionRate": { "type": "number" },
+        "contactsPer100Km": { "type": "number" },
+        "resets": { "type": "integer" },
+        "meanLapS": { "type": "number" },
+        "lapStdS": { "type": "number" },
+        "bestLapS": { "type": "number" },
+        "lineRmsM": { "type": "number" },
+        "apexSpeedRatio": { "type": "number" },
+        "minTtcS": { "type": ["number", "null"] }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "status": { "enum": ["pass", "warn", "fail"] },
+          "value": {},
+          "threshold": {}
+        }
+      }
+    },
+    "verdict": { "enum": ["PASS", "WARN", "FAIL"] },
+    "runs": { "type": "array", "items": { "type": "object" }, "description": "per-run digest (seed, laps, incidents, artifact path)" }
+  }
+}

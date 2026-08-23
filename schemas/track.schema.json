@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autodrome.track/1",
+  "title": "AUTODROME track export",
+  "description": "Structured simulation environment derived from a TrackSource. Arrays under samples are parallel and indexed by centerline sample (spacing ds meters).",
+  "type": "object",
+  "required": ["schema", "id", "name", "length", "ds", "samples", "racingLine", "corners", "sectors", "checkpoints"],
+  "properties": {
+    "schema": { "const": "autodrome.track/1" },
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "length": { "type": "number", "description": "lap length, meters" },
+    "ds": { "type": "number", "description": "sample spacing, meters" },
+    "walls": { "type": "boolean", "description": "street circuit with hard barriers at the track edge" },
+    "referenceLap": { "type": ["number", "null"], "description": "real-world reference lap, seconds (display only)" },
+    "samples": {
+      "type": "object",
+      "required": ["s", "x", "z", "elev", "bank", "kappa", "wl", "wr"],
+      "properties": {
+        "s": { "type": "array", "items": { "type": "number" } },
+        "x": { "type": "array", "items": { "type": "number" } },
+        "z": { "type": "array", "items": { "type": "number" } },
+        "elev": { "type": "array", "items": { "type": "number" } },
+        "bank": { "type": "array", "items": { "type": "number" } },
+        "kappa": { "type": "array", "items": { "type": "number" }, "description": "signed curvature, 1/m; positive turns toward +n" },
+        "wl": { "type": "array", "items": { "type": "number" }, "description": "halfwidth toward +n, meters" },
+        "wr": { "type": "array", "items": { "type": "number" }, "description": "halfwidth toward -n, meters" }
+      }
+    },
+    "racingLine": {
+      "type": "object",
+      "required": ["offset", "vProfile"],
+      "properties": {
+        "offset": { "type": "array", "items": { "type": "number" }, "description": "lateral offset from centerline per sample, meters" },
+        "kappa": { "type": "array", "items": { "type": "number" } },
+        "vProfile": { "type": "array", "items": { "type": "number" }, "description": "target speed per sample, m/s" },
+        "idealLap": { "type": "number", "description": "profile-integrated lap time, seconds" }
+      }
+    },
+    "corners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "sApex"],
+        "properties": {
+          "name": { "type": "string" },
+          "sEntry": { "type": "number" },
+          "sApex": { "type": "number" },
+          "sExit": { "type": "number" },
+          "dir": { "enum": [1, -1] },
+          "minRadius": { "type": "number" }
+        }
+      }
+    },
+    "sectors": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "checkpoints": { "type": "array", "items": { "type": "number" } },
+    "brakingZones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sStart": { "type": "number" },
+          "sEnd": { "type": "number" },
+          "vEntry": { "type": "number" },
+          "vApex": { "type": "number" },
+          "cornerName": { "type": "string" }
+        }
+      }
+    },
+    "apexes": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "s": { "type": "number" }, "v": { "type": "number" } } }
+    },
+    "geometryValidation": {
+      "type": "array",
+      "description": "Result rows from the TypeScript geometry validator (mirrored independently in Python).",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "status": { "enum": ["pass", "warn", "fail"] },
+          "value": { "type": ["string", "number", "null"] },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}
