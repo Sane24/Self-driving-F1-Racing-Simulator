@@ -1,20 +1,20 @@
-// App shell: screen routing, audio singleton, persisted settings.
+// App shell: landing page + four product surfaces, audio singleton.
 
 import { useEffect, useRef, useState } from 'react';
 import { RaceAudio } from '../audio/sound';
-import { MainMenu } from './MainMenu';
+import { Home, type LaunchTarget } from './Home';
 import { SimLab } from './SimLab';
+import { Validation } from './Validation';
 import { RaceSetup, type RaceSettings } from './RaceSetup';
 import { RaceMode } from './RaceMode';
 import { Editor } from './Editor';
 
-type Screen = 'menu' | 'sim' | 'race-setup' | 'race' | 'editor';
+type Screen = 'home' | 'sim' | 'validation' | 'race-setup' | 'race' | 'editor';
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useState<Screen>('home');
   const [raceSettings, setRaceSettings] = useState<RaceSettings | null>(null);
-  const [simTrackId, setSimTrackId] = useState<string | undefined>(undefined);
-  // Sound defaults OFF; it only plays once the user opts in (persisted).
+  const [focusTrackId, setFocusTrackId] = useState<string | undefined>(undefined);
   const [muted, setMuted] = useState(() => localStorage.getItem('autodrome.muted') !== '0');
   const audioRef = useRef<RaceAudio | null>(null);
   if (!audioRef.current) {
@@ -38,17 +38,17 @@ export function App() {
     });
   };
 
+  const goHome = () => setScreen('home');
+  const launch = (target: LaunchTarget) => setScreen(target);
+
   return (
     <>
-      {screen === 'menu' && (
-        <MainMenu onNavigate={(s) => setScreen(s)} muted={muted} onToggleMute={toggleMute} />
-      )}
-      {screen === 'sim' && (
-        <SimLab onExit={() => setScreen('menu')} audio={audio} initialTrackId={simTrackId} />
-      )}
+      {screen === 'home' && <Home onLaunch={launch} muted={muted} onToggleMute={toggleMute} />}
+      {screen === 'sim' && <SimLab onExit={goHome} audio={audio} initialTrackId={focusTrackId} />}
+      {screen === 'validation' && <Validation onExit={goHome} initialTrackId={focusTrackId} />}
       {screen === 'race-setup' && (
         <RaceSetup
-          onBack={() => setScreen('menu')}
+          onBack={goHome}
           onStart={(settings) => {
             setRaceSettings(settings);
             setScreen('race');
@@ -61,10 +61,8 @@ export function App() {
           audio={audio}
           muted={muted}
           onToggleMute={toggleMute}
-          onExit={() => setScreen('menu')}
-          onRematch={() => {
-            setRaceSettings({ ...raceSettings, seed: Math.floor(Math.random() * 1e6) });
-          }}
+          onExit={goHome}
+          onRematch={() => setRaceSettings({ ...raceSettings, seed: Math.floor(Math.random() * 1e6) })}
           onChangeTrack={() => setScreen('race-setup')}
         />
       )}
@@ -72,10 +70,10 @@ export function App() {
         <Editor
           onExit={(trackId) => {
             if (trackId) {
-              setSimTrackId(trackId);
-              setScreen('sim');
+              setFocusTrackId(trackId);
+              setScreen('validation');
             } else {
-              setScreen('menu');
+              setScreen('home');
             }
           }}
         />

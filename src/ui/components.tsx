@@ -183,6 +183,63 @@ export function TrackThumb({ source, width = 180, height = 110 }: { source: Trac
   return <canvas ref={canvasRef} style={{ width, height }} />;
 }
 
+export function getTrackModelCached(source: TrackSource): TrackModel | null {
+  let model = thumbCache.get(source.id + source.points.length);
+  if (!model) {
+    try {
+      model = buildTrackModel(source, 1);
+      thumbCache.set(source.id + source.points.length, model);
+    } catch {
+      return null;
+    }
+  }
+  return model;
+}
+
+/** Tiny engineering sparkline: |curvature| or target speed along the lap. */
+export function TrackSparkline({
+  source,
+  kind,
+  width = 190,
+  height = 30,
+  color = '#16181a',
+}: {
+  source: TrackSource;
+  kind: 'kappa' | 'speed';
+  width?: number;
+  height?: number;
+  color?: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const model = getTrackModelCached(source);
+    if (!canvas || !model) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    const g = canvas.getContext('2d')!;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, width, height);
+    const data =
+      kind === 'kappa'
+        ? Array.from(model.kappa, (k) => Math.abs(k))
+        : Array.from(model.racingLine.vProfile);
+    const max = Math.max(...data) || 1;
+    g.beginPath();
+    for (let i = 0; i < data.length; i += 3) {
+      const x = (i / data.length) * width;
+      const y = height - 2 - (data[i] / max) * (height - 5);
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.strokeStyle = color;
+    g.lineWidth = 1;
+    g.stroke();
+  }, [source, kind, width, height, color]);
+  return <canvas ref={canvasRef} style={{ width, height, display: 'block' }} />;
+}
+
 // ------------------------------------------------------------- speed chart
 
 interface SpeedChartProps {

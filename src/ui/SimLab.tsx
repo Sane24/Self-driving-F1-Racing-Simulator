@@ -27,6 +27,7 @@ interface ScenarioCfg {
   grip: number;
   aggression: number;
   validationLaps: number;
+  start: 'rolling' | 'grid';
 }
 
 const LAYER_LABELS: [LayerName, string][] = [
@@ -55,6 +56,7 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
     grip: 1,
     aggression: 1,
     validationLaps: 3,
+    start: 'rolling',
   });
   const [resetCount, setResetCount] = useState(0);
   const [validationRun, setValidationRun] = useState(false);
@@ -71,7 +73,7 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
       difficulty: 0.75,
       aggression: cfg.aggression,
       player: null,
-      rollingStart: true,
+      rollingStart: cfg.start === 'rolling',
       validation: validationRun,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +154,7 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
       {/* Top bar: scenario controls */}
       <div className="sim-topbar panel">
         <button className="btn small" onClick={onExit}>
-          ← Menu
+          ← AUTODROME
         </button>
         <span className="label">Track</span>
         <select value={cfg.trackId} onChange={(e) => applyCfg({ trackId: e.target.value })}>
@@ -170,6 +172,11 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
               {n}
             </option>
           ))}
+        </select>
+        <span className="label">Start</span>
+        <select value={cfg.start} onChange={(e) => applyCfg({ start: e.target.value as 'rolling' | 'grid' })}>
+          <option value="rolling">rolling</option>
+          <option value="grid">grid</option>
         </select>
         <span className="label">Grip</span>
         <select value={cfg.grip} onChange={(e) => applyCfg({ grip: Number(e.target.value) })}>

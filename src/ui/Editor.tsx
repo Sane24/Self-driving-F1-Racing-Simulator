@@ -336,7 +336,7 @@ export function Editor({ onExit }: Props) {
             onExit(id);
           }}
         >
-          ▶ Validate in Sim Lab
+          ▶ Validate track
         </button>
       </div>
 
