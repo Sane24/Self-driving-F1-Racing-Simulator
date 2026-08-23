@@ -305,7 +305,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
           <div className="lp-num"><div className="v">60<small>Hz</small></div><div className="k">autonomy decision loop per agent</div></div>
           <div className="lp-num"><div className="v">634<small>×</small></div><div className="k">headless realtime factor, 4 agents on Monza (this machine)</div></div>
           <div className="lp-num"><div className="v">4.5<small>s</small></div><div className="k">wall time for 10 seeded validation scenarios, 6 workers</div></div>
-          <div className="lp-num"><div className="v">232<small>KB</small></div><div className="k">gzipped browser bundle, three runtime dependencies</div></div>
+          <div className="lp-num"><div className="v">231<small>KB</small></div><div className="k">gzipped browser bundle, three runtime dependencies</div></div>
           <div className="lp-num"><div className="v">0.07<small>s</small></div><div className="k">lap sigma across a clean 10-run Monza batch</div></div>
         </div>
         <div style={{ height: 30 }} />

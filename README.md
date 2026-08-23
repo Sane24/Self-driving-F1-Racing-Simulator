@@ -15,7 +15,7 @@ Formula circuits become structured simulation environments. A seven-stage self-d
 
 ![Simulation Lab — six agents on Monza with the Self-Driving System panel open](docs/screenshots/hero.png)
 
-<sub>Simulation Lab: the decision loop of car OKA at 60 Hz — perception gaps, 3 s prediction rollouts, FOLLOW state targeting #2, throttle/brake strips in the speed trace.</sub>
+<sub>Simulation Lab: car LIN's decision loop mid-overtake — three perceived vehicles with gaps and closing speeds, 3 s prediction rollouts, path planning in OVERTAKE ("overtaking #1 on the left"), 48% brake commanded into T3.</sub>
 
 ---
 
@@ -260,7 +260,7 @@ schemas/      versioned JSON contracts: track/1 · scenario/1 · run/1 · valida
 docs/         screenshots + demo GIF (all real captures)
 ```
 
-~10.7k lines of TypeScript, ~1.8k of Python. No game engine, no physics library, no ML framework — React, Three.js, numpy/pandas/matplotlib, and code.
+~10.6k lines of TypeScript, ~1.8k of Python. No game engine, no physics library, no ML framework — React, Three.js, numpy/pandas/matplotlib, and code.
 
 ## Engineering notes
 
