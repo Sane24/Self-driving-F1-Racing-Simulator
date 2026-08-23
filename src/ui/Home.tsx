@@ -102,7 +102,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
             </div>
           </button>
           <button className="lp-mode" onClick={() => onLaunch('validation')}>
-            <img src="/shots/validation.png" style={{ objectPosition: '0% 12%' }} alt="Track Validation: geometry gates and a seeded dynamic run" />
+            <img src="/shots/validation.png" alt="Track Validation: geometry gates, a live track map of the run, and per-agent verdicts" />
             <div className="body">
               <h4>Track Validation</h4>
               <p>Geometry gates and seeded runs. Incidents open in the replay.</p>
