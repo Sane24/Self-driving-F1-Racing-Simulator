@@ -7,7 +7,7 @@ import { type CarParams, type CarState, makeCarState, stepVehicle } from './vehi
 export const SURFACES = {
   tarmac: { mu: 1.0, name: 'tarmac' },
   curb: { mu: 0.93, name: 'curb' },
-  grass: { mu: 0.52, name: 'grass' },
+  grass: { mu: 0.68, name: 'grass' },
 } as const;
 export type SurfaceName = keyof typeof SURFACES;
 
@@ -133,9 +133,12 @@ export class World {
     car.onCurb = surface === 'curb';
     st.surfaceMu = SURFACES[surface].mu * this.gripScale;
 
-    // Grass also drags the car down.
+    // Grass scrubs speed, but the penalty must be quadratic rather than a flat
+    // offset: a constant term still applies several m/s^2 at walking pace, which
+    // fights the engine and strands the car. This punishes arriving fast while
+    // leaving enough headroom to drive back onto the circuit.
     if (surface === 'grass') {
-      const drag = 3.2 + 0.012 * st.vx * st.vx;
+      const drag = 0.4 + 0.011 * st.vx * st.vx;
       st.vx -= Math.sign(st.vx) * Math.min(Math.abs(st.vx), drag * dt);
     }
 

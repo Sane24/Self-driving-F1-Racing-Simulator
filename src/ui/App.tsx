@@ -14,7 +14,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [raceSettings, setRaceSettings] = useState<RaceSettings | null>(null);
   const [simTrackId, setSimTrackId] = useState<string | undefined>(undefined);
-  const [muted, setMuted] = useState(() => localStorage.getItem('autodrome.muted') === '1');
+  // Sound defaults OFF; it only plays once the user opts in (persisted).
+  const [muted, setMuted] = useState(() => localStorage.getItem('autodrome.muted') !== '0');
   const audioRef = useRef<RaceAudio | null>(null);
   if (!audioRef.current) {
     audioRef.current = new RaceAudio();
@@ -58,6 +59,8 @@ export function App() {
         <RaceMode
           settings={raceSettings}
           audio={audio}
+          muted={muted}
+          onToggleMute={toggleMute}
           onExit={() => setScreen('menu')}
           onRematch={() => {
             setRaceSettings({ ...raceSettings, seed: Math.floor(Math.random() * 1e6) });

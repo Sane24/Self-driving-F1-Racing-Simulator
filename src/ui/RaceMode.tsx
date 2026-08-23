@@ -19,11 +19,13 @@ interface Props {
   onExit: () => void;
   onRematch: () => void;
   onChangeTrack: () => void;
+  muted: boolean;
+  onToggleMute: () => void;
 }
 
 const CAMERA_CYCLE: CameraMode[] = ['chase', 'nose', 'tv', 'top'];
 
-export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack }: Props) {
+export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack, muted, onToggleMute }: Props) {
   const session = useMemo(() => {
     const tracks = [...BUILTIN_TRACKS, ...loadCustomTracks()];
     const track = tracks.find((t) => t.id === settings.trackId) ?? tracks[0];
@@ -262,8 +264,27 @@ export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack }: 
               </div>
             )}
           </div>
-          <div className="panel" style={{ padding: '6px 10px', fontSize: 11.5, color: 'var(--text-dim)' }}>
-            camera [C]: {camera}
+          <div className="panel" style={{ padding: '6px 8px', display: 'flex', gap: 6, alignItems: 'center' }}>
+            <button
+              className="btn small"
+              title="Pause / exit to menu (Esc)"
+              onClick={() => {
+                setPaused(true);
+                session.paused = true;
+              }}
+            >
+              ❚❚ Menu
+            </button>
+            <button className="btn small" title="Toggle engine sound" onClick={onToggleMute}>
+              {muted ? '🔇' : '🔊'}
+            </button>
+            <button
+              className="btn small"
+              title="Change camera (C)"
+              onClick={() => setCamera((c) => CAMERA_CYCLE[(CAMERA_CYCLE.indexOf(c) + 1) % CAMERA_CYCLE.length])}
+            >
+              📷 {camera}
+            </button>
           </div>
         </div>
       )}
@@ -329,8 +350,11 @@ export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack }: 
             <button className="btn" onClick={onRematch}>
               Restart race
             </button>
+            <button className="btn" onClick={onToggleMute}>
+              Sound: {muted ? 'off' : 'on'}
+            </button>
             <button className="btn" onClick={onExit}>
-              Exit to menu
+              Quit race · back to main menu
             </button>
             <div style={{ fontSize: 11.5, color: 'var(--text-dim)', marginTop: 8 }}>
               WASD / arrows to drive · Space also brakes · hold brake at standstill to reverse · C camera
