@@ -1,8 +1,8 @@
-# AUTODROME
+# AUTODROME: Self-driving F1 racing simulator and track validation.
 
 Self-driving F1 simulation and track validation.
 
-https://autodrome-sim.vercel.app/
+Try here: https://autodrome-sim.vercel.app/
 
 AUTODROME compiles Formula circuits into structured simulation environments, drives them with a seven-stage autonomy stack, and checks what happens using deterministic scenario tests. It runs in the browser and it runs headless. Because the simulator underneath is a real-time engine, you can also get in a car yourself and race the agents you just validated.
 
