@@ -50,7 +50,7 @@ def analyze_run(run: RunData, track: TrackData) -> dict:
         "sim_time_s": run.result.get("simTimeS"),
         "wall_ms": run.result.get("wallMs"),
         "realtime_factor": run.result.get("realtimeFactor"),
-        "laps_total": int(len(all_times)),
+        "laps_total": len(all_times),
         "mean_lap_s": float(np.mean(all_times)) if all_times.size else None,
         "std_lap_s": float(np.std(all_times)) if all_times.size else None,
         "best_lap_s": float(np.min(all_times)) if all_times.size else None,

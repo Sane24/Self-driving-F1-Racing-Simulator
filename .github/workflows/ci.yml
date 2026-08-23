@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  typescript:
+    name: TypeScript · typecheck, build, sim smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Headless sim smoke (determinism)
+        run: |
+          npm run sim --silent -- --track monza --agents 4 --seed 42 --duration 120 --output /tmp/run-a.json
+          npm run sim --silent -- --track monza --agents 4 --seed 42 --duration 120 --output /tmp/run-b.json
+          python3 - <<'PY'
+          import json
+          a = json.load(open('/tmp/run-a.json'))
+          b = json.load(open('/tmp/run-b.json'))
+          assert a['telemetry'] == b['telemetry'], 'sim is not deterministic'
+          print(f"deterministic: {len(a['telemetry']['rows'])} telemetry rows identical across two runs")
+          PY
+
+  python:
+    name: Python · ruff, pytest, cross-language smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: npm ci # the integration tests drive the TypeScript simulator
+      - run: pip install -e './python[dev]'
+      - run: ruff check python
+      - name: Unit tests
+        run: pytest python/tests -m 'not integration' -q
+      - name: Cross-language smoke (Python driving the TS sim)
+        run: pytest python/tests -m integration -q

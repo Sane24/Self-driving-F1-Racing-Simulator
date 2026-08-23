@@ -80,7 +80,7 @@ def format_table(deltas: list[MetricDelta], baseline_label: str = "BASELINE", cu
             continue
         mark = {"improved": "+", "warn": "!", "fail": "!!", "unchanged": " "}[d.status] if d.status != "n/a" else "?"
         unit = d.unit
-        fmt = (lambda v: f"{v:.1f}%") if unit == "%" else (lambda v: f"{v:.2f}{unit}")
+        fmt = (lambda v: f"{v:.1f}%") if unit == "%" else (lambda v, unit=unit: f"{v:.2f}{unit}")
         delta_str = f"{d.delta:+.2f}{unit if unit != '%' else '%'}"
         lines.append(f"{d.label:24}{fmt(d.baseline):>12}{fmt(d.current):>12}{delta_str:>10}  {mark}")
     return "\n".join(lines)

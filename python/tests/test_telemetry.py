@@ -1,4 +1,3 @@
-import numpy as np
 
 from autodrome.telemetry import metrics as m
 from tests.conftest import make_run

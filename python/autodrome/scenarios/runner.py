@@ -48,7 +48,7 @@ def run_scenario(scenario: Scenario, out: Path | None = None, timeout_s: float =
         *tsx_command(), str(root / "cli" / "sim.ts"),
         *scenario.cli_args(), "--output", str(out), "--quiet",
     ]
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout_s)
+    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout_s, check=False)
     if proc.returncode != 0:
         raise RuntimeError(f"simulator failed for {scenario.slug()}:\n{proc.stderr[-2000:]}")
     return load_run(out)

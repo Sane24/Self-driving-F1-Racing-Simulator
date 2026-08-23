@@ -7,11 +7,11 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
-from ..telemetry.loader import RunData  # noqa: E402
-from ..tracks.model import TrackData  # noqa: E402
+from ..telemetry.loader import RunData
+from ..tracks.model import TrackData
 
 ACCENT = "#d81a20"
 INK = "#16181a"

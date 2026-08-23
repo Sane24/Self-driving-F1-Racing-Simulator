@@ -13,7 +13,7 @@ def digest(run: RunData) -> dict:
     ev = run.events
     by_type = ev["type"].value_counts().to_dict() if not ev.empty else {}
     return {
-        "total": int(len(ev)),
+        "total": len(ev),
         "collisions": int(by_type.get("collision", 0)),
         "walls": int(by_type.get("wall", 0)),
         "offtracks": int(by_type.get("offtrack", 0)),

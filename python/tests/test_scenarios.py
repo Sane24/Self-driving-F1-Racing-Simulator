@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from autodrome.scenarios.config import Scenario
 from autodrome.scenarios.sweeps import scenario_grid
@@ -13,7 +14,7 @@ def test_scenario_defaults_and_slug():
 
 
 def test_scenario_bounds():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         Scenario(track="monza", agents=99)
 
 

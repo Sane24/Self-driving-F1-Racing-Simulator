@@ -41,7 +41,7 @@ class TrackData:
     geometry_verdict: str = "pass"
 
     @classmethod
-    def load(cls, path: str | Path) -> "TrackData":
+    def load(cls, path: str | Path) -> TrackData:
         raw = json.loads(Path(path).read_text())
         if raw.get("schema") != "autodrome.track/1":
             raise ValueError(f"{path}: not an autodrome.track/1 export")

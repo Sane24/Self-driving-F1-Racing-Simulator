@@ -5,8 +5,8 @@ def summary(**metrics):
     return {"schema": "autodrome.validation/1", "metrics": metrics}
 
 
-BASE = dict(completion_rate=0.992, mean_lap_s=84.6, best_lap_s=83.9, off_tracks_per_lap=0.06,
-            contacts_per_100km=0.8, line_rms_m=0.43, lap_std_s=0.3)
+BASE = {"completion_rate": 0.992, "mean_lap_s": 84.6, "best_lap_s": 83.9, "off_tracks_per_lap": 0.06,
+        "contacts_per_100km": 0.8, "line_rms_m": 0.43, "lap_std_s": 0.3}
 
 
 def test_unchanged_is_pass():

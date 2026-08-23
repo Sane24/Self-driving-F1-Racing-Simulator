@@ -21,7 +21,8 @@ from .paths import artifacts_dir
 from .reports.report import track_report, validation_report
 from .scenarios.config import BUILTIN_TRACKS, Scenario
 from .scenarios.regression import compare as compare_metrics
-from .scenarios.regression import format_table, load_summary, verdict as regression_verdict
+from .scenarios.regression import format_table, load_summary
+from .scenarios.regression import verdict as regression_verdict
 from .scenarios.runner import export_track, run_scenario
 from .scenarios.sweeps import run_sweep, save_summary, scenario_grid
 from .telemetry.analysis import analyze_run
