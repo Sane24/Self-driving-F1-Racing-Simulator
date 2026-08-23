@@ -1,34 +1,35 @@
 # AUTODROME
 
-**Self-driving F1 simulation & track validation platform.**
+Self-driving F1 simulation and track validation.
 
-Formula circuits become structured simulation environments. A seven-stage self-driving stack laps them autonomously. A Python validation layer runs seeded scenario batches against the same simulator and issues PASS / WARN / FAIL verdicts. And because the whole thing is a real-time engine, you can drop into the field and race the exact autonomy stack you just validated.
+AUTODROME compiles Formula circuits into structured simulation environments, drives them with a seven-stage autonomy stack, and checks what happens using deterministic scenario tests. It runs in the browser and it runs headless. Because the simulator underneath is a real-time engine, you can also get in a car yourself and race the agents you just validated.
 
 ![AUTODROME demo — Simulation Lab to validation report](docs/demo.gif)
 
-<sub>Monza · 6 autonomous agents · deterministic seed 42 · ends with a real in-app validation report. Everything in this README (numbers, terminal output, screenshots) is a genuine capture — nothing is mocked.</sub>
+<sub>Monza, six autonomous agents, seed 42, ending on a real validation report. Every number, terminal block and screenshot below is a capture from this repository.</sub>
 
-|  |  |  |
-| :---: | :---: | :---: |
-| **SIMULATE** | **INSPECT** | **VALIDATE** |
-| Closed-loop sessions on structured recreations of real circuits, 240 Hz physics, deterministic seeds, up to 8× time scale — or 290–630× headless. | Every stage of every car's driving stack live: localization, perception, prediction, planning state machines, control outputs, safety interventions. | Geometry gates judge the track, scenario batches judge the agents, regression runs judge your changes. Verdicts from measured telemetry, not vibes. |
+## What it does
+
+**Simulation.** Closed-loop sessions on structured recreations of real circuits. Physics run at 240 Hz on a fixed timestep, seeds are reproducible, and time scale goes from 0.25x to 8x in the browser. Without the rendering it runs a few hundred times faster than realtime.
+
+**Inspection.** While a car drives you can read every stage of its driving stack: where it thinks it is, what it sees, what it expects the cars around it to do, what path and speed it picked, what it sent to the controls, and whether the safety layer stepped in. Telemetry playback lets you scrub back through all of it afterwards.
+
+**Validation.** Geometry gates check a track before anyone drives it. Seeded scenario batches check the agents. Regression runs check your changes against a stored baseline.
 
 ![Simulation Lab — six agents on Monza with the Self-Driving System panel open](docs/screenshots/hero.png)
 
-<sub>Simulation Lab: car LIN's decision loop mid-overtake — three perceived vehicles with gaps and closing speeds, 3 s prediction rollouts, path planning in OVERTAKE ("overtaking #1 on the left"), 48% brake commanded into T3.</sub>
-
----
+<sub>Simulation Lab. Car LIN is mid-overtake: three vehicles perceived with gaps and closing speeds, 3 s prediction rollouts for each, path planning in OVERTAKE ("overtaking #1 on the left"), 48% brake into T3.</sub>
 
 ## Quick start
 
-**Browser (the product):**
+In the browser:
 
 ```bash
 npm install
 npm run dev        # → http://localhost:5173
 ```
 
-**Headless simulation (the same engine, no browser):**
+Headless, same engine, no browser:
 
 ```bash
 npm run sim -- --track monza --agents 4 --seed 42 --duration 300
@@ -45,7 +46,7 @@ TAN      3  1:26.97    0     0      0       0  PASS
 LIN      3  1:26.97    0     0      0       0  PASS
 ```
 
-**Batch validation (Python orchestrating the TypeScript simulator):**
+Batch validation, with Python driving the TypeScript simulator:
 
 ```bash
 cd python && pip install -e . && cd ..
@@ -76,7 +77,7 @@ PASS
 10 scenarios in 4.5 s wall (6 workers)
 ```
 
-**Regression testing** — re-run a baseline on unchanged code and every delta is a true zero, because the simulator is deterministic end to end:
+Regression testing. Re-run a stored baseline against unchanged code and every delta comes back zero, because the simulator is deterministic from end to end:
 
 ```bash
 python -m autodrome regression artifacts/validate-monza-<id>/
@@ -97,13 +98,11 @@ Lap sigma                  0.07s       0.07s    +0.00s
 PASS
 ```
 
-Change the planner and the deltas are real; that table is the safety net every AI/physics change gets judged against.
+Touch the planner and the deltas stop being zero. That table is what every physics or autonomy change gets judged against.
 
----
+## How it fits together
 
-## Architecture
-
-Two languages, one contract. The TypeScript simulator is the single source of truth for physics and autonomy; Python orchestrates it as a black box over versioned JSON schemas ([schemas/](schemas/)) — no duplicated physics.
+The TypeScript simulator owns the physics and the autonomy. Python treats it as a black box and handles everything that happens after a run finishes: launching scenarios, reading telemetry, producing reports. The two sides only meet at versioned JSON schemas in [schemas/](schemas/), so there is no second copy of the physics to keep in sync.
 
 ```text
                  ┌─────────────────────────┐
@@ -135,11 +134,11 @@ Two languages, one contract. The TypeScript simulator is the single source of tr
                  └─────────────────────────┘
 ```
 
-The autonomy side is organized in three layers, and each is a real boundary in the code:
+The autonomy side is split into three layers, and each one is a real boundary in the code rather than a diagram:
 
-1. **Tools for Vehicle Intelligence** ([src/sim/](src/sim/), the Simulation Lab, [python/autodrome/](python/autodrome/)) — the environment around the vehicles: scenario config, deterministic seeds, closed-loop sim, debug layers, telemetry playback, validation.
-2. **Vehicle OS** ([src/ai/vehicleOS.ts](src/ai/vehicleOS.ts)) — the onboard runtime in every car: hosts the driver (SDS or human input), owns vehicle health (impacts shed downforce and power — applied to the physics, not cosmetic), keeps the onboard log, accepts operator commands (halt safely at the track edge, resume, live).
-3. **Self-Driving System** ([src/ai/stack.ts](src/ai/stack.ts)) — the stack itself, one instance per car, identical in the Lab and in Race mode:
+1. **Tools for Vehicle Intelligence** ([src/sim/](src/sim/), the Simulation Lab, [python/autodrome/](python/autodrome/)). Everything around the vehicles: scenario configuration, seeds, the closed loop itself, debug layers, playback, validation.
+2. **Vehicle OS** ([src/ai/vehicleOS.ts](src/ai/vehicleOS.ts)). The runtime inside each car. It hosts whoever is driving (the autonomy stack or a human), owns vehicle health so that impacts actually cost downforce and power in the physics, keeps the onboard log, and accepts operator commands such as halting safely at the track edge and resuming.
+3. **Self-Driving System** ([src/ai/stack.ts](src/ai/stack.ts)). The stack itself, one instance per car, the same code in the Lab and in a race.
 
 ```text
  Localization → Perception → Prediction → Path planning → Speed planning → Control
@@ -153,17 +152,15 @@ The autonomy side is organized in three layers, and each is a real boundary in t
                         · off-track/wrong-way/stuck recovery · halt mode)
 ```
 
-No machine learning anywhere — every behavior is classical, inspectable, and debuggable: state machines, optimization passes, feedback controllers.
+There is no machine learning in any of it. Every stage is a function you can open and read, which is most of the reason the validation means anything.
 
 ![Self-Driving System inspector](docs/screenshots/autonomy.png)
 
-<sub>Per-car live inspection: Frenet localization, perception world model, path-planning state + reason, speed-planning mode, control outputs, safety supervisor.</sub>
+<sub>The inspector shows the live state of whichever agent you are following.</sub>
 
----
+## Track model
 
-## Tracks are simulation data, not art
-
-A track is sparse structured data (control points, widths, elevation, banking) compiled into a full environment ([src/track/](src/track/)):
+A track starts as sparse structured data: control points, widths, elevation, banking. Everything downstream is compiled from that ([src/track/](src/track/)).
 
 ```text
 control points ──► Catmull-Rom centerline, arc-length resampled @ 2 m
@@ -181,25 +178,25 @@ control points ──► Catmull-Rom centerline, arc-length resampled @ 2 m
 | Monte Carlo | 3.337 km | 17 | 1:01.6 | ~1:14.0 | WARN |
 | Velocita Oval | 2.438 km | 2 | 0:32.8 | — | PASS |
 
-Geometry is recreated from public map references: correct corner sequence, character, and lap length — not survey data. **Thirteen geometry gates** (closure, self-intersection, spacing, min radius, curvature continuity, width, boundary folds, grade, banking, checkpoint order, sector placement, racing-line corridor, profile-vs-reference) judge every track before an agent drives it, and the WARN rows above are the validator honestly flagging its own approximations — Monte Carlo's ideal lap runs 12 s fast because simplified street geometry is faster than the real one.
+The circuits are traced from public map references, so the corner sequence, the character of each corner and the lap length are right, but none of it is survey data. Thirteen geometry gates run over a track before an agent is allowed to drive it, and the WARN rows above are those gates flagging the approximation in the source geometry. Monte Carlo comes out twelve seconds quick because a simplified version of those streets is genuinely faster to drive than the real ones.
 
-The same gates are implemented independently in TypeScript ([src/track/validation.ts](src/track/validation.ts)) and Python ([python/autodrome/tracks/validation.py](python/autodrome/tracks/validation.py)); any disagreement between the two implementations is itself a red flag.
+The gates exist twice, once in TypeScript ([src/track/validation.ts](src/track/validation.ts)) and once in Python ([python/autodrome/tracks/validation.py](python/autodrome/tracks/validation.py)), written independently. If the two ever disagree about a track, one of them has a bug worth finding.
 
-**Track Studio** builds new ones: trace over a reference image, or import GeoJSON / KML / SVG / CSV centerlines (the format public racetrack databases use). Everything downstream — line, profile, zones, gates — is derived automatically.
+Track Studio handles new circuits. Trace over a reference image, or import GeoJSON, KML, SVG or a CSV centerline in the format public racetrack databases publish. The line, the speed profile, the braking zones and the gates all derive from whatever you hand it.
 
 ![Track Studio](docs/screenshots/studio.png)
-
----
 
 ## Validation
 
 ![Validation screen — geometry gates, dynamic run, incident replay](docs/screenshots/validation.png)
 
-Three levels, all from measured data:
+There are three levels of it, all computed from measured data.
 
-- **Geometry gates** — the 13 static checks above, instant, per track.
-- **Dynamic validation** — a seeded multi-agent session runs in the background (the UI steps it in 36 ms slices); verdicts from completion rate, off-tracks/lap, contacts, resets, lap sigma, racing-line RMS. Every incident is listed and **clickable — "Jump to event" opens the replay 4 s before it happens with the car focused.**
-- **Batch validation** — the Python layer sweeps scenario grids (tracks × seeds × grip × field size) in parallel, aggregates, renders plots (speed vs distance against the ideal profile, controls, lateral error, trajectory overlays), writes CSV/HTML/JSON reports, and compares runs with per-metric warn/fail thresholds.
+**Geometry gates** are the thirteen static checks above. They are instant and run per track.
+
+**Dynamic validation** runs a seeded multi-agent session in the background, stepped by the UI in 36 ms slices. Verdicts come from completion rate, off-tracks per lap, contacts, resets, lap sigma and racing-line RMS. Every incident it finds is listed, and clicking one opens the replay four seconds before it happens with the car already focused.
+
+**Batch validation** is the Python layer. It sweeps scenario grids across tracks, seeds, grip levels and field sizes in parallel, aggregates the results, renders plots (speed against distance next to the ideal profile, control traces, lateral error, trajectory overlays), writes CSV, HTML and JSON, and compares runs using per-metric warn and fail thresholds.
 
 ```bash
 python -m autodrome sweep --tracks monza,silverstone,spa --seeds 42,43,44 --grips 1.0,0.86 --workers 6
@@ -207,17 +204,15 @@ python -m autodrome report artifacts/sweep-<id>/     # plots + HTML per run
 python -m autodrome compare baseline/ candidate/     # threshold table, direction-aware
 ```
 
-Grid starts exist specifically to stress traffic: a bunched field through Monza's first chicane produces honest contact rates instead of the clean laps a rolling start measures.
+Grid starts are in there to create traffic. A bunched field arriving at Monza's first chicane produces contact rates that a rolling start never will, and a rolling start measures clean pace that a grid start never will, so both are worth running.
 
 ![Telemetry playback](docs/screenshots/telemetry.png)
 
-<sub>Everything is recorded: scrub through any session, follow any car, read any stack stage after the fact.</sub>
+<sub>Sessions are recorded in full, so you can scrub back, follow a different car, and read any stack stage after the fact.</sub>
 
----
+## Performance
 
-## Measured performance
-
-All numbers measured on an Apple Silicon laptop, reproducible with the commands shown:
+Measured on an Apple Silicon laptop, reproducible with the commands in the last column.
 
 | Number | What | How measured |
 | ---: | :--- | :--- |
@@ -226,20 +221,16 @@ All numbers measured on an Apple Silicon laptop, reproducible with the commands 
 | 633× realtime | headless 4-agent Monza session | `npm run sim -- --track monza --agents 4 --seed 42 --duration 300` |
 | 293× realtime | headless 6-agent grid start (traffic) | same CLI, `--start grid --agents 6` |
 | 4.5 s | 10-scenario Monza validation batch, 6 workers | `python -m autodrome validate monza --runs 10 --workers 6` |
-| 0.07 s | lap-time sigma across a 10-run batch | same command (agents are deliberately consistent) |
+| 0.07 s | lap-time sigma across a 10-run batch | same command (the agents are deliberately consistent) |
 | ±0.00 | every regression delta on unchanged code | `python -m autodrome regression <baseline>` |
 
-Determinism is the load-bearing property: same track + seed + config ⇒ identical run, to the digit, browser or headless. It's what makes incidents replayable, regressions meaningful, and bug reports exact.
+Determinism is the property everything else rests on. The same track, seed and configuration produce the same run down to the digit, in the browser or headless. That is what makes an incident replayable, a regression table meaningful, and a bug report exact enough to act on.
 
----
-
-## Race it
+## Racing
 
 ![Race mode](docs/screenshots/race.png)
 
-The demonstration layer: the field you race is the field you validated — same Vehicle OS, same Self-Driving System, no rubber-banding, driven through the same `Controller` interface as your keyboard. Five-light starts, position tower with live intervals, damage that actually degrades the car, full replay with scrubbing. Chicane cuts cost you; the AI brakes for you before its closing-speed sensor says it must, because prediction said so.
-
----
+Human input and the Self-Driving System implement the same `Controller` interface inside each car's Vehicle OS, so the physics engine has no idea which one is driving. The field you race is the same field the validation reports describe, with no rubber-banding. You get five-light starts, a timing tower with live intervals, damage that degrades the car for real, and a full replay with scrubbing. Cutting a chicane costs you the lap. Watch an AI car brake for a slower one ahead earlier than closing speed alone justifies, and that is the prediction stage doing its job.
 
 ## Repository layout
 
@@ -260,22 +251,12 @@ schemas/      versioned JSON contracts: track/1 · scenario/1 · run/1 · valida
 docs/         screenshots + demo GIF (all real captures)
 ```
 
-~10.6k lines of TypeScript, ~1.8k of Python. No game engine, no physics library, no ML framework — React, Three.js, numpy/pandas/matplotlib, and code.
+## Notes
 
-## Engineering notes
+The render loop and the simulation are decoupled, and React stays out of the hot path: the scene reads simulation state directly, while the UI panels poll at their own much slower rate.
 
-- **Fixed-timestep everything.** Render loop and simulation are decoupled; React never touches the hot path (the scene reads sim state directly, UI panels poll at panel rate).
-- **Friction-ellipse discipline end to end** — the speed profile budgets it offline, the controller obeys it online, and the safety supervisor assumes it when computing braking capacity.
-- **Two independent implementations of the geometry gates** (TS + Python) as a cross-check.
-- **The AI never gets a different physics model** — same integrator, same tire curves, same damage.
-- **Honest limitations:** single-track tire model (no individual wheel loads, no thermal model), simplified aero (no dirty air), track geometry approximated from maps (the validator says so itself), no weather transitions, prediction assumes profile-following neighbors, and the Python layer trusts the sim's telemetry rather than re-deriving physics.
+The friction ellipse is respected in three places, which is what keeps the driving coherent. The speed profile budgets it offline when the track is compiled, the controller obeys it online, and the safety supervisor assumes it when working out how much braking capacity is left.
 
-## Development
+The autonomy runs on exactly the same physics you do. Same integrator, same tire curves, same damage model.
 
-```bash
-npm run typecheck        # strict TS across app + CLI
-npm run build            # production bundle
-cd python && ruff check . && pytest        # lint + unit/integration tests
-```
-
-CI runs the TypeScript typecheck/build, a headless sim smoke run, ruff, pytest, and a cross-language smoke (Python driving the TS simulator) on every push.
+Some things it does not do. The tire model is single-track, so there are no individual wheel loads and no thermal behavior. Aero is simplified and has no dirty air. Track geometry is approximate unless you import precise data, which the validator will tell you itself. There are no weather transitions. Prediction assumes the cars around you are following the speed profile. And the Python layer trusts the telemetry the simulator gives it rather than re-deriving any physics of its own.

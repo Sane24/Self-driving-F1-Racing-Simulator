@@ -124,9 +124,9 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
         <div className="lp-hero">
           <h1>Self-driving F1 simulation and track validation</h1>
           <p className="lede">
-            AUTODROME turns Formula circuits into structured simulation environments, runs
-            inspectable self-driving agents through a seven-stage driving stack, and validates
-            their behavior with deterministic scenario testing — in the browser and in batch.
+            AUTODROME compiles Formula circuits into structured simulation environments, drives
+            them with a seven-stage autonomy stack, and checks what happens using deterministic
+            scenario tests. It runs in the browser and it runs headless.
           </p>
           <div style={{ display: 'flex', gap: 10, marginTop: 26, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button className="lp-cta" onClick={() => onLaunch('sim')}>Launch simulator</button>
@@ -148,15 +148,15 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
         <div className="lp-pillars">
           <div className="lp-pillar">
             <h3>Simulate</h3>
-            <p>Closed-loop autonomous agents in structured 3D environments. Fixed-timestep physics, reproducible seeds, 0.25–8× time scale, headless execution for batch work.</p>
+            <p>Closed-loop sessions on structured recreations of real circuits. Physics on a fixed timestep, reproducible seeds, 0.25–8× time scale in the browser and a few hundred times realtime without it.</p>
           </div>
           <div className="lp-pillar">
             <h3>Inspect</h3>
-            <p>Every tick exposes what each agent perceives, predicts, plans, and commands: debug layers, a live stack inspector, telemetry playback with scrubbing.</p>
+            <p>While a car drives you can read where it thinks it is, what it sees, what it expects the traffic to do, and what it sent to the controls. Playback lets you scrub back through any of it.</p>
           </div>
           <div className="lp-pillar">
             <h3>Validate</h3>
-            <p>Deterministic scenarios turn behavior into verdicts: geometry gates, lap consistency, track limits, contacts, line deviation, regression tables across changes.</p>
+            <p>Geometry gates check a track before anyone drives it. Seeded scenario batches check the agents. Regression runs check your changes against a stored baseline.</p>
           </div>
         </div>
 
@@ -176,7 +176,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
           </button>
           <button className="lp-product" onClick={() => onLaunch('race-setup')}>
             <h4>Race</h4>
-            <p>Race the agents you validate. The physics cannot tell you apart.</p>
+            <p>Get in a car and race the same field you just validated.</p>
           </button>
         </div>
       </section>
@@ -186,11 +186,11 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
         <div className="lp-split">
           <div>
             <div className="lp-label">Autonomy</div>
-            <h2>A classical, inspectable seven-stage driving stack</h2>
+            <h2>Every car runs the same seven-stage stack</h2>
             <p className="lede" style={{ fontSize: 15 }}>
-              No learned black box: every decision is a readable function of the world state,
-              which is what makes validation meaningful. Each car runs its own Vehicle OS hosting
-              the Self-Driving System at 60 Hz against 240 Hz vehicle dynamics.
+              There is no machine learning in any of it. Every stage is a function you can open
+              and read, which is most of the reason the validation means anything. Each car runs
+              its own Vehicle OS hosting the stack at 60 Hz against 240 Hz vehicle dynamics.
             </p>
             <div className="lp-stages">
               <div className="lp-stage"><span className="i">1</span><b>Localization</b><span>Frenet frame: s, lateral offset, heading error</span></div>
@@ -217,13 +217,13 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
           <div className="lp-terminal">{VALIDATE_OUTPUT}</div>
           <div>
             <div className="lp-label">Validation</div>
-            <h2>Deterministic scenarios, honest verdicts</h2>
+            <h2>Every run reproduces exactly</h2>
             <p className="lede" style={{ fontSize: 15 }}>
-              Identical configuration and seed reproduce the identical run, to the digit. The
-              Python layer orchestrates seeded batches against the same headless TypeScript
-              simulator, computes metrics from telemetry, and issues PASS / WARN / FAIL verdicts.
-              Re-running a baseline on unchanged code yields a regression table of true zeros;
-              change the planner and the deltas are real.
+              The same configuration and seed produce the same run down to the digit. Python
+              launches seeded batches against the headless TypeScript simulator, computes metrics
+              from the telemetry that comes back, and issues PASS, WARN or FAIL. Re-run a stored
+              baseline against unchanged code and every delta lands on zero. Touch the planner and
+              they stop being zero.
             </p>
             <div style={{ height: 14 }} />
             <div className="lp-terminal" style={{ fontSize: 11.5 }}>{REGRESSION_OUTPUT}</div>
@@ -234,12 +234,13 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
       {/* ------------------------------------------------ tracks */}
       <section className="lp-section" id="tracks">
         <div className="lp-label">Tracks</div>
-        <h2>Circuits are simulation data, not art</h2>
+        <h2>How a circuit becomes an environment</h2>
         <p className="lede" style={{ fontSize: 15 }}>
-          Sparse control points become a full environment: spline centerline, boundaries, curbs,
-          checkpoints, sectors, corner detection, an optimized racing line, and a physics-derived
-          speed profile. Thirteen geometry gates judge every track before an agent ever drives it.
-          These five ship in; Track Studio imports GeoJSON, KML, SVG, and CSV centerlines.
+          A track starts as sparse control points with widths, elevation and banking. The spline
+          centerline, boundaries, curbs, checkpoints, sectors, corner detection, racing line and
+          speed profile are all compiled from that, and thirteen geometry gates run over the result
+          before an agent is allowed to drive it. These five ship in; Track Studio imports GeoJSON,
+          KML, SVG and CSV centerlines.
         </p>
         <div style={{ height: 22 }} />
         <div className="lp-tracks">
@@ -264,9 +265,9 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
           ))}
         </div>
         <p className="lp-footnote">
-          Geometry is recreated from public map references: correct corner sequence, character, and
-          lap length, not survey data. The validator says so itself — the WARN badges above are the
-          system honestly flagging its own approximations.
+          The circuits are traced from public map references, so the corner sequence, the character
+          of each corner and the lap length are right, but none of it is survey data. The WARN badges
+          above are the geometry gates flagging that approximation in the source data.
         </p>
       </section>
 
@@ -275,12 +276,12 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
         <div className="lp-split">
           <div>
             <div className="lp-label">Demonstration</div>
-            <h2>Same agents. Now race them.</h2>
+            <h2>Race the same agents</h2>
             <p className="lede" style={{ fontSize: 15 }}>
-              The field you race is the field you validated: human input and the Self-Driving
-              System implement the same Controller interface inside each car's Vehicle OS, so the
-              physics engine cannot tell who is driving. Beating the stack is playing against the
-              exact behavior the validation reports describe.
+              Human input and the Self-Driving System implement the same Controller interface
+              inside each car's Vehicle OS, so the physics engine has no idea which one is driving.
+              The field you race is the same field the validation reports describe, with no
+              rubber-banding to flatter you.
             </p>
             <div style={{ marginTop: 22 }}>
               <button className="lp-cta ghost" onClick={() => onLaunch('race-setup')}>Start a race</button>
@@ -298,7 +299,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
       {/* ------------------------------------------------ engineering */}
       <section className="lp-section" id="engineering">
         <div className="lp-label">Engineering</div>
-        <h2>Measured, not claimed</h2>
+        <h2>Performance</h2>
         <div style={{ height: 22 }} />
         <div className="lp-nums">
           <div className="lp-num"><div className="v">240<small>Hz</small></div><div className="k">vehicle dynamics: tire saturation, friction ellipse, aero, weight transfer</div></div>
@@ -311,10 +312,10 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
         <div style={{ height: 30 }} />
         <div className="lp-arch">{ARCH}</div>
         <p className="lp-footnote">
-          Honest limitations: circuits are approximate recreations unless you import precise
-          geometry; the vehicle is a single-track model, not multibody; the autonomy is classical
-          planning and control, not learned; sensing is geometric, not physically modeled
-          camera/lidar; and this is browser-grade simulation, not automotive HIL.
+          Some things it does not do. Circuits are approximate unless you import precise geometry.
+          The vehicle is a single-track model with no individual wheel loads or tire temperature.
+          Sensing is geometric, so there is no modelled camera or lidar. Aero is simplified and has
+          no dirty air. This is browser-grade simulation, a long way from automotive HIL.
         </p>
       </section>
 
