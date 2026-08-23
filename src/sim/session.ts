@@ -18,12 +18,14 @@ export interface PlayerAssists {
   tc: boolean;
   abs: boolean;
   stability: boolean;
+  drift: boolean; // arcade drift mode: loose rear past the peak, handbrake-friendly
 }
 
 export interface PlayerInput {
   steer: number; // -1..1 (+ = toward +n / right)
   throttle: number; // 0..1
   brake: number; // 0..1
+  handbrake: number; // 0..1 (Space)
   reverse: boolean;
 }
 
@@ -83,9 +85,10 @@ export interface LightsState {
 const DT = 1 / 120;
 
 class PlayerController implements Controller {
-  input: PlayerInput = { steer: 0, throttle: 0, brake: 0, reverse: false };
+  input: PlayerInput = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: false };
   assists: PlayerAssists;
   locked = true;
+  private hbGrace = 0; // seconds of assist bypass after releasing the handbrake
 
   constructor(assists: PlayerAssists) {
     this.assists = assists;
@@ -93,25 +96,52 @@ class PlayerController implements Controller {
 
   update(dt: number, car: Car, _world: World): void {
     const st = car.st;
+    const p = car.params;
     if (this.locked) {
       st.throttle = 0;
       st.brake = 1;
       st.steerCmd = 0;
+      st.handbrake = 0;
       st.reversing = false;
       return;
     }
-    const lim = steerLimit(car.params, st.vx);
+
+    // Countersteer slack: let the player point the wheels along the car's
+    // actual velocity direction during a slide, which the pure grip-based
+    // steering limit would otherwise forbid (and which makes catching a
+    // sliding car possible at all on a keyboard).
+    const velAng = Math.atan2(st.vn + p.a * st.r, Math.max(Math.abs(st.vx), 4));
+    st.steerSlack = Math.min(0.4, Math.abs(velAng));
+    st.driftTuned = this.assists.drift;
+
+    const lim = steerLimit(p, st.vx) + st.steerSlack;
     let steer = this.input.steer * lim;
     let throttle = this.input.throttle;
     let brake = this.input.brake;
 
-    if (this.assists.stability && Math.abs(st.slipR) > 0.12) {
-      steer *= 0.75;
-      throttle *= 0.75;
-    }
-    if (this.assists.tc) {
-      if (Math.abs(st.slipR) > 0.1) throttle *= 0.55;
-      if (Math.abs(st.slipR) > 0.16) throttle *= 0.3;
+    const hb = this.input.handbrake;
+    st.handbrake = hb;
+    if (hb > 0.1) this.hbGrace = 0.5;
+    else this.hbGrace = Math.max(0, this.hbGrace - dt);
+
+    // While the handbrake is in (or just released) the driver is asking for a
+    // slide: TC and stability stand down so they don't fight it. In drift mode
+    // they stand down permanently.
+    const slideRequested = this.assists.drift || this.hbGrace > 0;
+
+    if (!slideRequested) {
+      if (this.assists.stability && Math.abs(st.slipR) > 0.12) {
+        // Blend toward the countersteer angle instead of just numbing the input.
+        steer = steer * 0.55 + clamp(velAng, -lim, lim) * 0.6;
+        throttle *= 0.72;
+      }
+      if (this.assists.tc) {
+        if (Math.abs(st.slipR) > 0.1) throttle *= 0.55;
+        if (Math.abs(st.slipR) > 0.16) throttle *= 0.3;
+      }
+    } else if (this.assists.drift) {
+      // Gentle keyboard helper: lean the wheel a little toward the slide.
+      steer = steer * 0.85 + clamp(velAng, -lim, lim) * 0.25;
     }
     if (this.assists.abs && Math.abs(st.slipF) > 0.13 && brake > 0) {
       brake = Math.max(0.3, brake * 0.55);

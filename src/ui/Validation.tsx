@@ -15,7 +15,7 @@ import type { TrackSource } from '../track/types';
 import { Session, type SessionEvent } from '../sim/session';
 import type { CameraMode } from '../render/engine';
 import { SessionView } from './SessionView';
-import { KV, VerdictChip, lapStr } from './components';
+import { KV, Minimap, VerdictChip, lapStr } from './components';
 import { formatTime } from '../core/math';
 
 interface Props {
@@ -264,7 +264,28 @@ export function Validation({ onExit, initialTrackId }: Props) {
           layers={{ racingLine: true, brakingZones: true, apexes: false, corners: true, plannedPath: false, prediction: true, tags: true, trails: false }}
         />
       ) : (
-        <div className="viewport" style={{ background: 'linear-gradient(165deg, #101318 0%, #16191f 100%)' }} />
+        <div className="viewport" style={{ background: 'linear-gradient(165deg, #101318 0%, #16191f 100%)' }}>
+          {/* Live overview of the validation run: track map with every agent. */}
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {session ? (
+              <div className="panel" style={{ padding: '20px 24px', textAlign: 'center' }}>
+                <Minimap session={session} focusId={-1} size={Math.min(520, window.innerHeight - 320)} tick={Math.round(progress * 4000) + session.world.cars.length} />
+                <div style={{ marginTop: 12, width: '100%', height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.08)' }}>
+                  <div style={{ width: `${Math.round(progress * 100)}%`, height: '100%', borderRadius: 3, background: phase === 'done' ? 'var(--green)' : 'var(--accent)' }} />
+                </div>
+                <div className="mono" style={{ marginTop: 8, fontSize: 11.5, color: 'var(--text-dim)' }}>
+                  {phase === 'running'
+                    ? `running · sim ${formatTime(session.world.time)} · ${session.events.length} events`
+                    : `complete · ${session.events.length} events · click a row on the right to open its replay`}
+                </div>
+              </div>
+            ) : (
+              <div className="mono" style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>
+                Geometry gates are on the left · press ▶ Run validation for the dynamic pass
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Header */}

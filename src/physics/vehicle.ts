@@ -73,6 +73,9 @@ export interface CarState {
   steerCmd: number; // desired steering angle, rad (already speed-limited by caller or assist)
   throttle: number; // 0..1
   brake: number; // 0..1
+  handbrake: number; // 0..1, locks the rear axle (player control)
+  steerSlack: number; // extra steering allowance beyond the grip limit, rad (player countersteer)
+  driftTuned: boolean; // player drift mode: rear grip falls off past the peak so slides sustain
   // environment (filled by world each tick)
   surfaceMu: number; // grip multiplier of current surface
   gradeAlong: number; // slope along car forward direction
@@ -104,6 +107,9 @@ export function makeCarState(x: number, z: number, psi: number): CarState {
     steerCmd: 0,
     throttle: 0,
     brake: 0,
+    handbrake: 0,
+    steerSlack: 0,
+    driftTuned: false,
     surfaceMu: 1,
     gradeAlong: 0,
     bankLat: 0,
@@ -138,9 +144,11 @@ export function stepVehicle(st: CarState, p: CarParams, dt: number): void {
   const mu = p.mu * st.surfaceMu;
 
   // Steering actuator: slew toward command, clamped by speed-sensitive limit.
-  const lim = steerLimit(p, Math.abs(st.vx));
+  // steerSlack widens the clamp for the player so countersteer can point the
+  // wheels along the velocity vector during a slide (AI leaves it at 0).
+  const lim = steerLimit(p, Math.abs(st.vx)) + st.steerSlack;
   const target = clamp(st.steerCmd, -lim, lim);
-  const dMax = p.steerRateUp * dt * (1 + 6 / (1 + Math.abs(st.vx) * 0.1));
+  const dMax = p.steerRateUp * dt * (1 + 6 / (1 + Math.abs(st.vx) * 0.1)) * (st.driftTuned ? 1.5 : 1);
   st.steer += clamp(target - st.steer, -dMax, dMax);
 
   const vx = st.vx;
@@ -169,7 +177,13 @@ export function stepVehicle(st: CarState, p: CarParams, dt: number): void {
   let fxF = -brakeF * sgn;
   let fxR = fDrive - brakeR * sgn;
 
-  st.locked = st.brake > 0.5 && brakeF >= fxFMax * 0.94;
+  // Handbrake: drop the drive and drag the rear axle near its grip limit.
+  const hb = st.handbrake;
+  if (hb > 0) {
+    fxR = fxR * (1 - 0.85 * hb) - hb * fxRMax * 0.9 * sgn;
+  }
+
+  st.locked = (st.brake > 0.5 && brakeF >= fxFMax * 0.94) || (hb > 0.5 && absVx > 5);
   fxF = clamp(fxF, -fxFMax, fxFMax);
   fxR = clamp(fxR, -fxRMax, fxRMax);
 
@@ -182,18 +196,31 @@ export function stepVehicle(st: CarState, p: CarParams, dt: number): void {
 
   // Lateral forces with tanh saturation, capped by the friction ellipse.
   const fyFCap = Math.sqrt(Math.max(0.02, 1 - (fxF / fxFMax) ** 2)) * mu * fzF;
-  const fyRCap = Math.sqrt(Math.max(0.02, 1 - (fxR / fxRMax) ** 2)) * mu * fzR;
+  let fyRCap = Math.sqrt(Math.max(0.02, 1 - (fxR / fxRMax) ** 2)) * mu * fzR;
+  // A locked rear axle is a sliding tire: reduced lateral authority.
+  if (hb > 0) fyRCap *= 1 - 0.55 * hb;
   let fyF = -fyFCap * Math.tanh((p.cf * alphaF) / mu);
   let fyR = -fyRCap * Math.tanh((p.cr * alphaR) / mu);
+  // Drift mode: past the slip peak the rear gradually lets go instead of
+  // holding full grip, so a slide sustains rather than snapping straight.
+  if (st.driftTuned) {
+    const past = Math.max(0, Math.abs(alphaR) - 0.16);
+    fyR *= 1 / (1 + 2.2 * past);
+  }
 
-  st.drifting = Math.abs(alphaR) > 0.09 && absVx > 8;
+  st.drifting = (Math.abs(alphaR) > 0.09 || hb > 0.3) && absVx > 8;
 
   // Equations of motion (body frame).
   const cosD = Math.cos(st.steer);
   const sinD = Math.sin(st.steer);
   const fx = fxR + fxF * cosD - fyF * sinD - drag - p.m * G * st.gradeAlong;
   const fn = fyR + fyF * cosD + fxF * sinD + p.m * st.bankLat;
-  const mz = p.a * (fyF * cosD + fxF * sinD) - p.b * fyR;
+  let mz = p.a * (fyF * cosD + fxF * sinD) - p.b * fyR;
+  // Drift mode: yaw damping that ramps in beyond ~15 deg of rear slip, so a
+  // provoked slide settles into an angle instead of winding up into a spin.
+  if (st.driftTuned) {
+    mz -= st.r * 1600 * Math.min(1, Math.max(0, Math.abs(alphaR) - 0.26) * 3);
+  }
 
   const ax = fx / p.m;
   const an = fn / p.m;

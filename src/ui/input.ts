@@ -8,6 +8,7 @@ export class KeyInput {
   private steer = 0;
   private throttle = 0;
   private brake = 0;
+  private handbrake = 0;
   private attached = false;
   private brakeHeldAtStop = 0;
 
@@ -52,11 +53,13 @@ export class KeyInput {
     const left = this.keys.has('ArrowLeft') || this.keys.has('KeyA');
     const right = this.keys.has('ArrowRight') || this.keys.has('KeyD');
     const thr = this.keys.has('ArrowUp') || this.keys.has('KeyW');
-    const brk = this.keys.has('ArrowDown') || this.keys.has('KeyS') || this.keys.has('Space');
+    const brk = this.keys.has('ArrowDown') || this.keys.has('KeyS');
+    const hb = this.keys.has('Space');
 
-    // Steering: attack rate slows with speed for keyboard precision.
-    const attack = 3.6 / (1 + speed * 0.028);
-    const release = 5.5;
+    // Steering: attack slows with speed; release also calms down at speed so
+    // letting go of a key doesn't whip the wheel back and set off a wobble.
+    const attack = 4.2 / (1 + speed * 0.03);
+    const release = 6.5 / (1 + speed * 0.012);
     const target = (right ? 1 : 0) - (left ? 1 : 0);
     if (target !== 0) {
       this.steer = clamp(this.steer + target * attack * dt, -1, 1);
@@ -71,15 +74,20 @@ export class KeyInput {
 
     this.throttle = clamp(this.throttle + (thr ? 5 : -8) * dt, 0, 1);
     this.brake = clamp(this.brake + (brk ? 7 : -10) * dt, 0, 1);
+    this.handbrake = clamp(this.handbrake + (hb ? 14 : -12) * dt, 0, 1);
 
     // Reverse: hold brake at standstill for a moment.
     if (brk && speed < 1) this.brakeHeldAtStop += dt;
     else this.brakeHeldAtStop = 0;
 
+    // Progressive curve: fine authority around center, full lock still reachable.
+    const curved = Math.sign(this.steer) * Math.abs(this.steer) ** 1.35;
+
     return {
-      steer: this.steer,
+      steer: curved,
       throttle: this.throttle,
       brake: this.brake,
+      handbrake: this.handbrake,
       reverse: this.brakeHeldAtStop > 0.45,
     };
   }

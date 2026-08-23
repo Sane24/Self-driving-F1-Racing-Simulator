@@ -230,7 +230,7 @@ Determinism is the property everything else rests on. The same track, seed and c
 
 ![Race mode](docs/screenshots/race.png)
 
-Human input and the Self-Driving System implement the same `Controller` interface inside each car's Vehicle OS, so the physics engine has no idea which one is driving. The field you race is the same field the validation reports describe, with no rubber-banding. You get five-light starts, a timing tower with live intervals, damage that degrades the car for real, and a full replay with scrubbing. Cutting a chicane costs you the lap. Watch an AI car brake for a slower one ahead earlier than closing speed alone justifies, and that is the prediction stage doing its job.
+Human input and the Self-Driving System implement the same `Controller` interface inside each car's Vehicle OS, so the physics engine has no idea which one is driving. The field you race is the same field the validation reports describe, with no rubber-banding. You get five-light starts, a timing tower with live intervals, damage that degrades the car for real, and a full replay with scrubbing. Space is a handbrake, and the drift mode in race setup loosens the rear past the slip peak so you can hold a slide instead of snapping into a spin. Cutting a chicane costs you the lap. Watch an AI car brake for a slower one ahead earlier than closing speed alone justifies, and that is the prediction stage doing its job.
 
 ## Repository layout
 

@@ -34,7 +34,7 @@ export function RaceSetup({ onBack, onStart }: Props) {
   const [laps, setLaps] = useState(3);
   const [difficulty, setDifficulty] = useState(0.55);
   const [grip, setGrip] = useState(1);
-  const [assists, setAssists] = useState<PlayerAssists>({ tc: true, abs: true, stability: true });
+  const [assists, setAssists] = useState<PlayerAssists>({ tc: true, abs: true, stability: true, drift: false });
 
   const track = allTracks.find((t) => t.id === trackId)!;
 
@@ -154,6 +154,7 @@ export function RaceSetup({ onBack, onStart }: Props) {
               ['tc', 'Traction control'],
               ['abs', 'ABS'],
               ['stability', 'Stability assist'],
+              ['drift', 'Drift mode'],
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="layer-row" style={{ fontSize: 13.5 }}>
@@ -190,6 +191,9 @@ export function RaceSetup({ onBack, onStart }: Props) {
       >
         Start race · {track.name}
       </button>
+      <div className="mono" style={{ marginTop: 14, fontSize: 12, color: 'var(--text-dim)', letterSpacing: '0.03em' }}>
+        W / ↑ accelerate · S / ↓ brake · A / D steer · Space handbrake · C camera · Esc pause
+      </div>
     </div>
   );
 }

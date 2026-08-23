@@ -181,6 +181,27 @@ export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack, mu
         }}
       />
 
+      {/* Controls hint: visible through the start, fades once you're driving */}
+      {!replayMode && session.phase !== 'finished' && session.world.time < 12 && (
+        <div
+          className="panel mono"
+          style={{
+            position: 'absolute',
+            bottom: 86,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 8,
+            padding: '8px 16px',
+            fontSize: 12.5,
+            color: 'var(--text-dim)',
+            letterSpacing: '0.04em',
+            opacity: session.world.time > 9 ? Math.max(0, (12 - session.world.time) / 3) : 1,
+          }}
+        >
+          W accelerate · S brake · A / D steer · Space handbrake · C camera
+        </div>
+      )}
+
       {/* Countdown lights */}
       {session.phase === 'lights' && (
         <>
@@ -297,6 +318,11 @@ export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack, mu
               <span className="speed">{Math.max(0, Math.round(st.vx * 3.6))}</span>
               <span className="unit">KM/H</span>
               <span className="gear">{st.reversing ? 'R' : st.gear}</span>
+              {st.drifting && (
+                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: 'var(--accent, #ff5f5f)' }}>
+                  DRIFT {Math.round(Math.abs(Math.atan2(st.vn, Math.max(Math.abs(st.vx), 1))) * 57.3)}°
+                </span>
+              )}
             </div>
             <div className="rpm-strip">
               {Array.from({ length: 14 }, (_, i) => {
@@ -357,7 +383,7 @@ export function RaceMode({ settings, audio, onExit, onRematch, onChangeTrack, mu
               Quit race · back to main menu
             </button>
             <div style={{ fontSize: 11.5, color: 'var(--text-dim)', marginTop: 8 }}>
-              WASD / arrows to drive · Space also brakes · hold brake at standstill to reverse · C camera
+              WASD / arrows to drive · Space handbrake · hold brake at standstill to reverse · C camera
             </div>
           </div>
         </div>

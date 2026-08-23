@@ -81,7 +81,7 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
   }, [cfg, resetCount, validationRun, allTracks]);
 
   const [layers, setLayers] = useState({ ...DEFAULT_LAYERS });
-  const [camera, setCamera] = useState<CameraMode>('tv');
+  const [camera, setCamera] = useState<CameraMode>('chase');
   const [focusId, setFocusId] = useState(0);
   const [tab, setTab] = useState<'sds' | 'os' | 'telemetry' | 'metrics' | 'events'>('sds');
   const [showChart, setShowChart] = useState(true);
@@ -277,7 +277,30 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
         TOOLS FOR VEHICLE INTELLIGENCE
       </div>
 
-      {/* Layers + camera + focus */}
+      {/* Camera switcher: always visible at the bottom of the viewport */}
+      <div
+        className="panel"
+        style={{
+          position: 'absolute',
+          bottom: 14,
+          left: 'calc(50% + 170px)',
+          transform: 'translateX(-50%)',
+          zIndex: 7,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '7px 10px',
+        }}
+      >
+        <span className="label" style={{ marginRight: 2 }}>Camera</span>
+        {(['chase', 'tv', 'orbit', 'top'] as CameraMode[]).map((c) => (
+          <button key={c} className={`btn small ${camera === c ? 'active' : ''}`} onClick={() => setCamera(c)}>
+            {c.toUpperCase()}
+          </button>
+        ))}
+      </div>
+
+      {/* Layers + focus */}
       <div className="layers-panel panel">
         <div className="section-title">Layers</div>
         {LAYER_LABELS.map(([name, label]) => (
@@ -286,14 +309,6 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
             {label}
           </label>
         ))}
-        <div className="section-title">Camera</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-          {(['orbit', 'chase', 'tv', 'top'] as CameraMode[]).map((c) => (
-            <button key={c} className={`btn small ${camera === c ? 'active' : ''}`} onClick={() => setCamera(c)}>
-              {c}
-            </button>
-          ))}
-        </div>
         <div className="section-title">Follow</div>
         <select
           style={{ width: '100%' }}

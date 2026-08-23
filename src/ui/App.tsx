@@ -11,9 +11,40 @@ import { Editor } from './Editor';
 
 type Screen = 'home' | 'sim' | 'validation' | 'race-setup' | 'race' | 'editor';
 
+const SCREENS: Screen[] = ['home', 'sim', 'validation', 'race-setup', 'race', 'editor'];
+
+/** Screen encoded in the URL hash, so browser back/forward and refresh work. */
+function screenFromHash(): Screen {
+  const h = window.location.hash.replace('#', '') as Screen;
+  return SCREENS.includes(h) ? h : 'home';
+}
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>('home');
+  const [screen, setScreenRaw] = useState<Screen>(() => {
+    const s = screenFromHash();
+    return s === 'race' ? 'race-setup' : s; // a race can't resume from a bare URL
+  });
   const [raceSettings, setRaceSettings] = useState<RaceSettings | null>(null);
+  const raceSettingsRef = useRef<RaceSettings | null>(null);
+  raceSettingsRef.current = raceSettings;
+
+  // Navigation pushes a history entry; back/forward pop straight to the screen.
+  const setScreen = (s: Screen) => {
+    setScreenRaw(s);
+    const hash = s === 'home' ? '' : `#${s}`;
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, '', hash === '' ? window.location.pathname : hash);
+    }
+  };
+
+  useEffect(() => {
+    const onPop = () => {
+      const s = screenFromHash();
+      setScreenRaw(s === 'race' && !raceSettingsRef.current ? 'race-setup' : s);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [focusTrackId, setFocusTrackId] = useState<string | undefined>(undefined);
   const [muted, setMuted] = useState(() => localStorage.getItem('autodrome.muted') !== '0');
   const audioRef = useRef<RaceAudio | null>(null);
