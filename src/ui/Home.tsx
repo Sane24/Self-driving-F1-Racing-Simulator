@@ -110,94 +110,73 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
     <div className="lp">
       {/* ------------------------------------------------ nav */}
       <nav className="lp-nav">
-        <span className="lp-wordmark">AUTO<b>DROME</b></span>
-        <a onClick={nav('platform')}>Platform</a>
+        <span className="lp-wordmark">Autodrome</span>
         <a onClick={nav('autonomy')}>Autonomy</a>
         <a onClick={nav('validation')}>Validation</a>
         <a onClick={nav('tracks')}>Tracks</a>
-        <a onClick={nav('engineering')}>Engineering</a>
         <span className="spacer" />
         <a href={GITHUB} target="_blank" rel="noreferrer">GitHub ↗</a>
-        <button className="lp-cta" onClick={() => onLaunch('sim')}>Launch Simulator</button>
+        <button className="lp-cta" onClick={() => onLaunch('sim')}>Launch simulator</button>
       </nav>
 
       {/* ------------------------------------------------ hero */}
-      <section className="lp-section" style={{ paddingTop: 'clamp(40px, 6vw, 80px)' }}>
-        <div className="lp-hero-grid">
-          <div>
-            <div className="lp-kicker">Closed-loop autonomy simulator</div>
-            <h1>Self-Driving F1<br />Simulation &amp;<br />Track Validation</h1>
-            <p className="lede">
-              AUTODROME turns Formula circuits into structured simulation environments, runs
-              inspectable self-driving agents through a seven-stage driving stack, and validates
-              their behavior with deterministic scenario testing, in the browser and in batch.
-            </p>
-            <div style={{ display: 'flex', gap: 12, marginTop: 26, flexWrap: 'wrap' }}>
-              <button className="lp-cta" onClick={() => onLaunch('sim')}>Launch Simulator</button>
-              <button className="lp-cta ghost" onClick={() => onLaunch('validation')}>Run a validation</button>
-            </div>
-            <div style={{ marginTop: 22, fontFamily: 'var(--mono)', fontSize: 11.5, color: '#6a6e76', lineHeight: 1.8 }}>
-              240 Hz vehicle dynamics · 60 Hz autonomy loop · deterministic seeds<br />
-              headless at 290-630x realtime · Python batch validation
-            </div>
+      <section className="lp-section" style={{ paddingBottom: 40 }}>
+        <div className="lp-hero">
+          <h1>Self-driving F1 simulation and track validation</h1>
+          <p className="lede">
+            AUTODROME turns Formula circuits into structured simulation environments, runs
+            inspectable self-driving agents through a seven-stage driving stack, and validates
+            their behavior with deterministic scenario testing — in the browser and in batch.
+          </p>
+          <div style={{ display: 'flex', gap: 10, marginTop: 26, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button className="lp-cta" onClick={() => onLaunch('sim')}>Launch simulator</button>
+            <button className="lp-link" onClick={() => onLaunch('validation')}>Run a validation →</button>
           </div>
-          <figure className="lp-shot" style={{ margin: 0 }}>
-            <img src="/shots/hero.png" alt="Simulation Lab: autonomous agents on Monza with racing line, braking zones, predictions, and the Self-Driving System inspector" />
-            <span className="lp-annot" style={{ top: '15%', right: '3.5%' }}>SDS decision loop · 60 Hz</span>
-            <span className="lp-annot" style={{ bottom: '26%', left: '20%' }}>braking zone · derived from the speed profile</span>
-            <span className="lp-annot" style={{ top: '50%', right: '3.5%' }}>prediction · 3 s rollouts, min gaps</span>
-            <figcaption>Simulation Lab · Monza · 6 autonomous agents · seed 42 · real capture</figcaption>
-          </figure>
+          <div className="lp-facts">
+            240 Hz vehicle dynamics · 60 Hz autonomy loop · deterministic seeds · 290–630× realtime headless
+          </div>
         </div>
+        <div style={{ height: 44 }} />
+        <figure className="lp-shot">
+          <img src="/shots/hero.png" alt="Simulation Lab: autonomous agents on Monza with racing line, braking zones, predictions, and the Self-Driving System inspector" />
+        </figure>
+        <div className="lp-caption">Simulation Lab — Monza, six autonomous agents, seed 42. Real capture.</div>
       </section>
 
-      <div className="lp-section" style={{ paddingTop: 0, paddingBottom: 0 }}><hr className="lp-rule" /></div>
-
       {/* ------------------------------------------------ pillars + products */}
-      <section className="lp-section" id="platform">
+      <section className="lp-section" id="platform" style={{ paddingTop: 40 }}>
         <div className="lp-pillars">
           <div className="lp-pillar">
-            <div className="n">01</div>
-            <h3>SIMULATE</h3>
-            <p>Closed-loop autonomous Formula agents in structured 3D environments. Fixed-timestep physics, reproducible seeds, 0.25-8x time scale, headless execution for batch work.</p>
+            <h3>Simulate</h3>
+            <p>Closed-loop autonomous agents in structured 3D environments. Fixed-timestep physics, reproducible seeds, 0.25–8× time scale, headless execution for batch work.</p>
           </div>
           <div className="lp-pillar">
-            <div className="n">02</div>
-            <h3>INSPECT</h3>
-            <p>Every simulation tick exposes what each agent perceives, predicts, plans, and commands: eleven debug layers, a live stack inspector, telemetry playback with scrubbing.</p>
+            <h3>Inspect</h3>
+            <p>Every tick exposes what each agent perceives, predicts, plans, and commands: debug layers, a live stack inspector, telemetry playback with scrubbing.</p>
           </div>
           <div className="lp-pillar">
-            <div className="n">03</div>
-            <h3>VALIDATE</h3>
-            <p>Deterministic scenarios turn behavior into verdicts: geometry gates, lap consistency, track limits, contacts, racing-line deviation, regression tables across code changes.</p>
+            <h3>Validate</h3>
+            <p>Deterministic scenarios turn behavior into verdicts: geometry gates, lap consistency, track limits, contacts, line deviation, regression tables across changes.</p>
           </div>
         </div>
 
-        <div style={{ height: 30 }} />
+        <div style={{ height: 36 }} />
         <div className="lp-products">
           <button className="lp-product" onClick={() => onLaunch('sim')}>
-            <span className="mode">SIMULATE</span>
             <h4>Simulation Lab</h4>
             <p>Configure a scenario, watch the stack drive, inspect every module live.</p>
-            <div className="go">Open →</div>
           </button>
           <button className="lp-product" onClick={() => onLaunch('validation')}>
-            <span className="mode">VALIDATE</span>
             <h4>Track Validation</h4>
-            <p>Geometry gates plus seeded dynamic runs; every incident opens in the replay.</p>
-            <div className="go">Open →</div>
+            <p>Geometry gates plus seeded dynamic runs; incidents open in the replay.</p>
           </button>
           <button className="lp-product" onClick={() => onLaunch('editor')}>
-            <span className="mode">BUILD</span>
             <h4>Track Studio</h4>
-            <p>Trace or import a circuit; the structured environment is derived automatically.</p>
-            <div className="go">Open →</div>
+            <p>Trace or import a circuit; the environment is derived automatically.</p>
           </button>
           <button className="lp-product" onClick={() => onLaunch('race-setup')}>
-            <span className="mode">DEMONSTRATE</span>
             <h4>Race</h4>
-            <p>Race the same agents you validate. The physics cannot tell you apart.</p>
-            <div className="go">Open →</div>
+            <p>Race the agents you validate. The physics cannot tell you apart.</p>
           </button>
         </div>
       </section>
@@ -206,28 +185,29 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
       <section className="lp-section" id="autonomy">
         <div className="lp-split">
           <div>
-            <div className="lp-kicker">Closed-loop autonomy</div>
+            <div className="lp-label">Autonomy</div>
             <h2>A classical, inspectable seven-stage driving stack</h2>
             <p className="lede" style={{ fontSize: 15 }}>
-              No learned black box: every decision is a readable function of the world state, which
-              is what makes validation meaningful. Each car runs its own Vehicle OS hosting the
-              Self-Driving System at 60 Hz against 240 Hz vehicle dynamics.
+              No learned black box: every decision is a readable function of the world state,
+              which is what makes validation meaningful. Each car runs its own Vehicle OS hosting
+              the Self-Driving System at 60 Hz against 240 Hz vehicle dynamics.
             </p>
-            <div style={{ height: 18 }} />
-            <div className="lp-stack-flow">
-              <div className="lp-stage"><b>LOCALIZATION</b><span>Frenet frame: s, lateral offset, heading error</span></div>
-              <div className="lp-stage"><b>PERCEPTION</b><span>nearby vehicles, corners ahead, surface</span></div>
-              <div className="lp-stage hot"><b>PREDICTION</b><span>3 s rollouts of surrounding traffic</span></div>
-              <div className="lp-stage"><b>PATH PLANNING</b><span>racing line, overtakes, recovery: receding horizon</span></div>
-              <div className="lp-stage"><b>SPEED PLANNING</b><span>profile + braking horizon + curvature governor</span></div>
-              <div className="lp-stage"><b>CONTROL</b><span>curvature feedforward + Stanley feedback, TC/ABS</span></div>
-              <div className="lp-stage hot"><b>SAFETY</b><span>predicted-contact braking, limits, recovery, halt</span></div>
+            <div className="lp-stages">
+              <div className="lp-stage"><span className="i">1</span><b>Localization</b><span>Frenet frame: s, lateral offset, heading error</span></div>
+              <div className="lp-stage"><span className="i">2</span><b>Perception</b><span>nearby vehicles, corners ahead, surface</span></div>
+              <div className="lp-stage"><span className="i">3</span><b>Prediction</b><span>3 s rollouts of surrounding traffic</span></div>
+              <div className="lp-stage"><span className="i">4</span><b>Path planning</b><span>racing line, overtakes, recovery — receding horizon</span></div>
+              <div className="lp-stage"><span className="i">5</span><b>Speed planning</b><span>profile + braking horizon + curvature governor</span></div>
+              <div className="lp-stage"><span className="i">6</span><b>Control</b><span>curvature feedforward + Stanley feedback, TC/ABS</span></div>
+              <div className="lp-stage"><span className="i">7</span><b>Safety</b><span>predicted-contact braking, limits, recovery, halt</span></div>
             </div>
           </div>
-          <figure className="lp-shot" style={{ margin: 0 }}>
-            <img src="/shots/autonomy.png" alt="Selected agent with the Self-Driving System inspector: localization, perception, prediction, planning, control, safety" />
-            <figcaption>Self-Driving System inspector · every value is the live state of the selected agent</figcaption>
-          </figure>
+          <div>
+            <figure className="lp-shot">
+              <img src="/shots/autonomy.png" alt="Selected agent with the Self-Driving System inspector: localization, perception, prediction, planning, control, safety" />
+            </figure>
+            <div className="lp-caption">Self-Driving System inspector — every value is the live state of the selected agent.</div>
+          </div>
         </div>
       </section>
 
@@ -236,7 +216,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
         <div className="lp-split rev">
           <div className="lp-terminal">{VALIDATE_OUTPUT}</div>
           <div>
-            <div className="lp-kicker">Validate, don't just simulate</div>
+            <div className="lp-label">Validation</div>
             <h2>Deterministic scenarios, honest verdicts</h2>
             <p className="lede" style={{ fontSize: 15 }}>
               Identical configuration and seed reproduce the identical run, to the digit. The
@@ -253,7 +233,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
 
       {/* ------------------------------------------------ tracks */}
       <section className="lp-section" id="tracks">
-        <div className="lp-kicker">Tracks as structured environments</div>
+        <div className="lp-label">Tracks</div>
         <h2>Circuits are simulation data, not art</h2>
         <p className="lede" style={{ fontSize: 15 }}>
           Sparse control points become a full environment: spline centerline, boundaries, curbs,
@@ -269,23 +249,23 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
                 <b>{source.name}</b>
                 <span className={`lp-badge ${verdict === 'pass' ? 'pass' : 'warn'}`}>{verdict.toUpperCase()}</span>
               </div>
-              <TrackThumb source={source} width={200} height={96} />
+              <TrackThumb source={source} width={200} height={96} color="#3a3e44" />
               <div className="stat"><span>length</span><span>{(length / 1000).toFixed(3)} km</span></div>
               <div className="stat"><span>corners</span><span>{corners}</span></div>
               <div className="stat"><span>ideal lap</span><span>{lapStr(ideal).slice(0, -2)}</span></div>
               {source.referenceLap && (
                 <div className="stat"><span>real reference</span><span>~{lapStr(source.referenceLap).slice(0, -2)}</span></div>
               )}
-              <div className="sparkline-label">|CURVATURE|</div>
+              <div className="sparkline-label">Curvature</div>
               <TrackSparkline source={source} kind="kappa" width={200} height={26} color="#d81a20" />
-              <div className="sparkline-label">TARGET SPEED</div>
-              <TrackSparkline source={source} kind="speed" width={200} height={26} color="#16181a" />
+              <div className="sparkline-label">Target speed</div>
+              <TrackSparkline source={source} kind="speed" width={200} height={26} color="#14171a" />
             </div>
           ))}
         </div>
-        <p style={{ fontSize: 12.5, color: '#6a6e76', marginTop: 14 }}>
+        <p className="lp-footnote">
           Geometry is recreated from public map references: correct corner sequence, character, and
-          lap length, not survey data. The validator says so itself: the WARN badges above are the
+          lap length, not survey data. The validator says so itself — the WARN badges above are the
           system honestly flagging its own approximations.
         </p>
       </section>
@@ -294,7 +274,7 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
       <section className="lp-section" id="race">
         <div className="lp-split">
           <div>
-            <div className="lp-kicker">Demonstration</div>
+            <div className="lp-label">Demonstration</div>
             <h2>Same agents. Now race them.</h2>
             <p className="lede" style={{ fontSize: 15 }}>
               The field you race is the field you validated: human input and the Self-Driving
@@ -302,41 +282,35 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
               physics engine cannot tell who is driving. Beating the stack is playing against the
               exact behavior the validation reports describe.
             </p>
-            <div style={{ height: 16 }} />
-            <div className="lp-arch" style={{ fontSize: 12.5 }}>{`      Vehicle physics · 240 Hz
-              │
-        Controller interface
-          /           \\
-      Human        Vehicle OS
-     (keyboard)        │
-                Self-Driving System`}</div>
-            <div style={{ marginTop: 18 }}>
-              <button className="lp-cta" onClick={() => onLaunch('race-setup')}>Start a race</button>
+            <div style={{ marginTop: 22 }}>
+              <button className="lp-cta ghost" onClick={() => onLaunch('race-setup')}>Start a race</button>
             </div>
           </div>
-          <figure className="lp-shot" style={{ margin: 0 }}>
-            <img src="/shots/race.png" alt="Race mode: on the grid among the autonomous field" />
-            <figcaption>Race mode · five-light start, timing tower with live intervals, replay with TV cameras</figcaption>
-          </figure>
+          <div>
+            <figure className="lp-shot">
+              <img src="/shots/race.png" alt="Race mode: on the grid among the autonomous field" />
+            </figure>
+            <div className="lp-caption">Race mode — five-light start, timing tower with live intervals, replay with TV cameras.</div>
+          </div>
         </div>
       </section>
 
       {/* ------------------------------------------------ engineering */}
       <section className="lp-section" id="engineering">
-        <div className="lp-kicker">Engineering</div>
+        <div className="lp-label">Engineering</div>
         <h2>Measured, not claimed</h2>
-        <div style={{ height: 16 }} />
+        <div style={{ height: 22 }} />
         <div className="lp-nums">
-          <div className="lp-num"><div className="v">240 <small>Hz</small></div><div className="k">vehicle dynamics: tire saturation, friction ellipse, aero, weight transfer</div></div>
-          <div className="lp-num"><div className="v">60 <small>Hz</small></div><div className="k">autonomy decision loop per agent</div></div>
-          <div className="lp-num"><div className="v">634<small>x</small></div><div className="k">headless realtime factor, 4 agents on Monza (this machine)</div></div>
-          <div className="lp-num"><div className="v">4.5 <small>s</small></div><div className="k">wall time for 10 seeded validation scenarios, 6 workers</div></div>
-          <div className="lp-num"><div className="v">232 <small>KB</small></div><div className="k">gzipped browser bundle, three runtime dependencies</div></div>
-          <div className="lp-num"><div className="v">0.07 <small>s</small></div><div className="k">lap sigma across a clean 10-run Monza batch</div></div>
+          <div className="lp-num"><div className="v">240<small>Hz</small></div><div className="k">vehicle dynamics: tire saturation, friction ellipse, aero, weight transfer</div></div>
+          <div className="lp-num"><div className="v">60<small>Hz</small></div><div className="k">autonomy decision loop per agent</div></div>
+          <div className="lp-num"><div className="v">634<small>×</small></div><div className="k">headless realtime factor, 4 agents on Monza (this machine)</div></div>
+          <div className="lp-num"><div className="v">4.5<small>s</small></div><div className="k">wall time for 10 seeded validation scenarios, 6 workers</div></div>
+          <div className="lp-num"><div className="v">232<small>KB</small></div><div className="k">gzipped browser bundle, three runtime dependencies</div></div>
+          <div className="lp-num"><div className="v">0.07<small>s</small></div><div className="k">lap sigma across a clean 10-run Monza batch</div></div>
         </div>
-        <div style={{ height: 26 }} />
+        <div style={{ height: 30 }} />
         <div className="lp-arch">{ARCH}</div>
-        <p style={{ fontSize: 12.5, color: '#6a6e76', marginTop: 16, maxWidth: 720, lineHeight: 1.6 }}>
+        <p className="lp-footnote">
           Honest limitations: circuits are approximate recreations unless you import precise
           geometry; the vehicle is a single-track model, not multibody; the autonomy is classical
           planning and control, not learned; sensing is geometric, not physically modeled
@@ -347,14 +321,12 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
       {/* ------------------------------------------------ footer */}
       <footer className="lp-footer">
         <div className="fine">
-          <b>Run it locally</b><br />
           <code>npm install &amp;&amp; npm run dev</code> · headless: <code>npm run sim -- --track monza --seed 42</code> ·
           batch: <code>python -m autodrome validate monza</code>
         </div>
-        <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-          <a href={GITHUB} target="_blank" rel="noreferrer" style={{ color: '#16181a', fontWeight: 700, fontSize: 13 }}>GitHub ↗</a>
-          <a onClick={onToggleMute} style={{ color: '#6a6e76', fontSize: 12, cursor: 'pointer' }}>sound {muted ? 'off' : 'on'}</a>
-          <button className="lp-cta" onClick={() => onLaunch('sim')}>Launch Simulator</button>
+        <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
+          <a href={GITHUB} target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a onClick={onToggleMute}>sound {muted ? 'off' : 'on'}</a>
         </div>
       </footer>
     </div>

@@ -60,6 +60,7 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
   });
   const [resetCount, setResetCount] = useState(0);
   const [validationRun, setValidationRun] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
 
   const session = useMemo(() => {
     const track = allTracks.find((t) => t.id === cfg.trackId) ?? allTracks[0];
@@ -151,12 +152,12 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
         replayT={playback ? playT : null}
       />
 
-      {/* Top bar: scenario controls */}
-      <div className="sim-topbar panel">
+      {/* Top bar: scenario controls. Rarely-touched settings live behind Setup. */}
+      <div className="sim-topbar panel" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
         <button className="btn small" onClick={onExit}>
-          ← AUTODROME
+          ← Autodrome
         </button>
-        <span className="label">Track</span>
         <select value={cfg.trackId} onChange={(e) => applyCfg({ trackId: e.target.value })}>
           {allTracks.map((t) => (
             <option key={t.id} value={t.id}>
@@ -173,24 +174,6 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
             </option>
           ))}
         </select>
-        <span className="label">Start</span>
-        <select value={cfg.start} onChange={(e) => applyCfg({ start: e.target.value as 'rolling' | 'grid' })}>
-          <option value="rolling">rolling</option>
-          <option value="grid">grid</option>
-        </select>
-        <span className="label">Grip</span>
-        <select value={cfg.grip} onChange={(e) => applyCfg({ grip: Number(e.target.value) })}>
-          <option value={1}>Dry</option>
-          <option value={0.86}>Damp</option>
-        </select>
-        <span className="label">Seed</span>
-        <input
-          type="number"
-          style={{ width: 76 }}
-          value={cfg.seed}
-          onChange={(e) => applyCfg({ seed: Number(e.target.value) || 0 })}
-        />
-        <span className="label">Speed</span>
         <input
           type="range"
           min={0}
@@ -198,6 +181,7 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
           step={1}
           defaultValue={2}
           style={{ width: 90 }}
+          title="Time scale"
           onChange={(e) => {
             const scale = [0.25, 0.5, 1, 2, 4, 8][Number(e.target.value)];
             speedRef.current = scale;
@@ -220,17 +204,9 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
         <button className="btn small" onClick={() => setResetCount((c) => c + 1)}>
           ↺ Reset
         </button>
-        <span className="label">Val. laps</span>
-        <select
-          value={cfg.validationLaps}
-          onChange={(e) => setCfg((c) => ({ ...c, validationLaps: Number(e.target.value) }))}
-        >
-          {[2, 3, 5, 8].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
+        <button className={`btn small ${setupOpen ? 'active' : ''}`} onClick={() => setSetupOpen((o) => !o)}>
+          Setup {setupOpen ? '▴' : '▾'}
+        </button>
         <button
           className="btn small primary"
           onClick={() => {
@@ -248,6 +224,39 @@ export function SimLab({ onExit, audio, initialTrackId }: Props) {
         >
           ⏮ Playback
         </button>
+        </div>
+        {setupOpen && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <span className="label">Start</span>
+            <select value={cfg.start} onChange={(e) => applyCfg({ start: e.target.value as 'rolling' | 'grid' })}>
+              <option value="rolling">rolling</option>
+              <option value="grid">grid</option>
+            </select>
+            <span className="label">Grip</span>
+            <select value={cfg.grip} onChange={(e) => applyCfg({ grip: Number(e.target.value) })}>
+              <option value={1}>Dry</option>
+              <option value={0.86}>Damp</option>
+            </select>
+            <span className="label">Seed</span>
+            <input
+              type="number"
+              style={{ width: 76 }}
+              value={cfg.seed}
+              onChange={(e) => applyCfg({ seed: Number(e.target.value) || 0 })}
+            />
+            <span className="label">Validation laps</span>
+            <select
+              value={cfg.validationLaps}
+              onChange={(e) => setCfg((c) => ({ ...c, validationLaps: Number(e.target.value) }))}
+            >
+              {[2, 3, 5, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Layer branding */}

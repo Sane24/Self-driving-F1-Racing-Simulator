@@ -130,7 +130,7 @@ function fitTransform(model: TrackModel, size: number, pad: number): (x: number,
 
 const thumbCache = new Map<string, TrackModel>();
 
-export function TrackThumb({ source, width = 180, height = 110 }: { source: TrackSource; width?: number; height?: number }) {
+export function TrackThumb({ source, width = 180, height = 110, color = 'rgba(255,255,255,0.85)' }: { source: TrackSource; width?: number; height?: number; color?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -171,7 +171,7 @@ export function TrackThumb({ source, width = 180, height = 110 }: { source: Trac
     }
     g.closePath();
     g.lineWidth = 4;
-    g.strokeStyle = 'rgba(255,255,255,0.85)';
+    g.strokeStyle = color;
     g.lineJoin = 'round';
     g.stroke();
     // Start marker.
@@ -179,7 +179,7 @@ export function TrackThumb({ source, width = 180, height = 110 }: { source: Trac
     const sy = (model.z[0] - minZ) * scale + oz;
     g.fillStyle = '#e10600';
     g.fillRect(sx - 2.5, sy - 2.5, 5, 5);
-  }, [source, width, height]);
+  }, [source, width, height, color]);
   return <canvas ref={canvasRef} style={{ width, height }} />;
 }
 
