@@ -1,6 +1,6 @@
 // The landing page: a dark launcher in the same visual language as the
-// simulator itself. Every number, terminal block, and screenshot is a real
-// output of the software; nothing is decorative fiction.
+// simulator itself. Every number and screenshot is a real output of the
+// software; nothing is decorative fiction.
 
 import { useMemo } from 'react';
 import { BUILTIN_TRACKS } from '../track/tracks';
@@ -16,31 +16,6 @@ interface Props {
 }
 
 const GITHUB = 'https://github.com/Sane24/Self-driving-F1-Racing-Simulator';
-
-// Real output, pasted from an actual run of this repository (2026-08-23).
-const VALIDATE_OUTPUT = `$ autodrome validate monza --runs 10 --workers 6
-
-AUTODROME VALIDATION
-
-Track                Monza
-Scenarios            10
-Completed            10 / 10
-
-Lap completion       100.0%
-Off-track runs       0.0%
-Collision runs       0.0%
-Contacts / 100 km    0.00
-Resets               0
-
-Best lap             1:26.75
-Mean lap             1:26.95
-Lap sigma            0.07 s
-Racing-line RMS      0.51 m
-
-RESULT
-PASS
-
-10 scenarios in 4.5 s wall (6 workers)`;
 
 export function Home({ onLaunch, muted, onToggleMute }: Props) {
   const trackRows = useMemo(
@@ -148,22 +123,6 @@ export function Home({ onLaunch, muted, onToggleMute }: Props) {
               <img src="/shots/autonomy.png" alt="The Self-Driving System inspector showing localization, perception, prediction, planning, control, and safety" />
             </figure>
             <div className="lp-caption">The inspector shows the live state of whichever agent you follow.</div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ validation */}
-      <section className="lp-section" id="validation">
-        <div className="lp-split rev">
-          <div className="lp-terminal">{VALIDATE_OUTPUT}</div>
-          <div>
-            <div className="lp-label">Validation</div>
-            <h2>Every run reproduces exactly</h2>
-            <p className="lede" style={{ fontSize: 15 }}>
-              The same configuration and seed produce the same run down to the digit, so
-              scenario batches give verdicts you can trust and regressions show up as real
-              deltas instead of noise.
-            </p>
           </div>
         </div>
       </section>

@@ -989,10 +989,9 @@ input[type='checkbox'] {
   align-items: center;
 }
 
-.lp-split.rev { grid-template-columns: 7fr 5fr; }
 
 @media (max-width: 900px) {
-  .lp-split, .lp-split.rev { grid-template-columns: 1fr; }
+  .lp-split { grid-template-columns: 1fr; }
 }
 
 .lp-shot {
@@ -1033,19 +1032,6 @@ input[type='checkbox'] {
 
 .lp-stage b { min-width: 128px; font-weight: 650; }
 .lp-stage span { color: #9aa1a9; font-size: 13px; }
-
-.lp-terminal {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.55;
-  background: #0f1216;
-  color: #c9ced4;
-  border: 1px solid #232830;
-  border-radius: 14px;
-  padding: 20px 22px;
-  white-space: pre;
-  overflow-x: auto;
-}
 
 .lp-tracks {
   display: grid;
