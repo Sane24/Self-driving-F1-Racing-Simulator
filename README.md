@@ -4,7 +4,7 @@ Access the project here: https://autodrome-sim.vercel.app/
 
 AUTODROME is a project about self-driving / autonomous vehicles that compiles Formula 1 racing circuits into structured simulation environments, drives them with a seven-stage autonomy stack, and checks what happens using deterministic scenario tests. It runs in the browser and it runs headless. Because the simulator underneath is a real-time engine, you can also get in a car yourself and race the agents you just validated.
 
-![AUTODROME demo — Simulation Lab to validation report](docs/demo.gif)
+![AUTODROME demo: Simulation Lab to validation report](docs/demo.gif)
 
 <sub>Monza, six autonomous agents, seed 42, ending on a track validation report. Every number, terminal block and screenshot below is a capture from this repository.</sub>
 
